@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Turn your comic into an Instagram carousel</title>
+    <link rel="stylesheet" href="wash.css" />
+    <link rel="stylesheet" href="headlines.css" />
+    <link rel="stylesheet" href="editor.css" />
+    <link rel="stylesheet" href="guide.css" />
+    <script type="module" src="guide.js"></script>
+    <script type="module" src="app.js?v=2"></script>
+  </head>
+  <body>
+    <input
+      type="file"
+      id="file"
+      accept="image/png,image/jpeg,image/webp"
+      hidden
+    />
+    <div id="welcome" role="main" aria-labelledby="pageTitle">
+      <div id="dropNotice" role="status" hidden></div>
+      <div id="start">
+        <svg class="panelMark" viewBox="-12 -5.2 64 54.4" aria-hidden="true">
+          <path id="panelLeft" d="M5 2H21L15 23L2 25V5Q2 2 5 2Z"/>
+          <path id="panelRight" d="M25 2H35Q38 2 38 5V19.5L19 22.4Z"/>
+          <path id="panelWide" d="M2 29L38 23.5V39Q38 42 35 42H5Q2 42 2 39Z"/>
+        </svg>
+        <h1 id="pageTitle">Turn your comic into a carousel</h1>
+        <div id="importChoices">
+          <svg class="dots" aria-hidden="true">
+            <rect x="2" y="2" rx="20" />
+          </svg>
+          <svg class="panelDrop" viewBox="0 0 40 44" aria-hidden="true">
+            <use href="#panelLeft"/>
+            <use href="#panelRight"/>
+            <use href="#panelWide"/>
+          </svg>
+          <h2>Drop your comic here</h2>
+          <button id="selectScans">Choose image</button>
+          <p class="trust">Free. No account. No uploads. No AI.</p>
+          <p class="formats">PNG, JPEG or WebP · You can also paste an image</p>
+        </div>
+        <section class="guide" aria-label="How it works">
+          <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+            <defs>
+              <linearGradient id="sky" x2=".3" y2="1">
+                <stop stop-color="#d0e3ef"/><stop offset="1" stop-color="#eff6f9"/>
+              </linearGradient>
+              <linearGradient id="peach" x2=".6" y2="1">
+                <stop stop-color="#fcf0e9"/><stop offset="1" stop-color="#f2cdc6"/>
+              </linearGradient>
+              <linearGradient id="sun" x2=".32" y2="1">
+                <stop stop-color="#fcf7e5"/><stop offset="1" stop-color="#f4e3b6"/>
+              </linearGradient>
+              <pattern id="screenDots" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+                <circle cx="1" cy="1" r=".49" fill="#221731" opacity=".12"/>
+              </pattern>
+              <path id="wing" fill="#ff8647" stroke="#24202d" stroke-width="1.35"
+                d="M0-1C-3-14-17-10-9 0C-14 6-4 11 0 1Z"/>
+              <g id="butterfly">
+                <use href="#wing"/><use href="#wing" transform="scale(-1 1)"/>
+                <path d="M-2.5-9Q0-8 0-3Q0-8 2.5-9" fill="none" stroke="#24202d" stroke-width="1.35" stroke-linecap="round"/>
+                <ellipse cy="-.5" rx="1.8" ry="4.5" fill="#24202d"/>
+              </g>
+              <g id="kitten" fill="#24202d">
+                <path d="M-20-6Q-20-25-14-21Q-11-20-7-15Q0-16 7-15Q11-20 14-21Q20-25 20-6C29 11 16 15 0 15S-29 11-20-6Z"/>
+                <path d="M-19 2q-5 0-9-2m9 6q-5 0-8 2M19 2q5 0 9-2m-9 6q5 0 8 2" stroke="#24202d" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+                <g fill="#fff6d8">
+                  <ellipse cx="-8" cy="-2" rx="4" ry="3"/>
+                  <ellipse cx="8" cy="-2" rx="4" ry="3"/>
+                  <path d="M-2 3Q0 2 2 3Q0 6-2 3"/>
+                </g>
+                <ellipse cx="-7" cy="-3" rx="1.45" ry="2.6"/>
+                <ellipse cx="9" cy="-3" rx="1.45" ry="2.6"/>
+              </g>
+              <ellipse id="paw" rx="6" ry="4" fill="#24202d"/>
+              <g id="peek">
+                <path fill="url(#sky)" d="M4 41Q-2 35 4 16T29 3Q51-1 50 21T45 44Q14 49 4 41"/>
+                <path fill="url(#screenDots)" d="M2 32Q8 10 32 10L45 40L8 43Z"/>
+                <path d="M19 11l-2-5m6 5 2-4" stroke="#26202c" stroke-linecap="round" stroke-width="1.6"/>
+                <use href="#kitten" transform="translate(24 32) rotate(-8) scale(.8)"/>
+                <use href="#butterfly" transform="translate(41 10) rotate(25) scale(.66)"/>
+                <path d="M5 43h43" stroke="#24202d" stroke-width="1.5" stroke-linecap="round"/>
+                <use href="#paw" transform="translate(15 44) scale(.74)"/>
+                <use href="#paw" transform="translate(36 44) scale(.74)"/>
+              </g>
+              <g id="leap">
+                <path fill="url(#peach)" d="M6 39Q-3 19 9 8T45 5Q56 16 46 41Q32 51 6 39"/>
+                <path fill="url(#screenDots)" d="M6 33Q17 17 49 21L44 40Q26 51 6 33"/>
+                <path d="M18 34Q8 44 4 35Q2 30 6 29" stroke="#24202d" fill="none" stroke-width="5" stroke-linecap="round"/>
+                <path d="M17 32L18 42Q22 49 25 39L26 35Q35 45 37 38Q38 36 33 31Q26 26 17 32" fill="#24202d"/>
+                <path d="M14 30Q17 16 34 19L44 12C50 9 52 17 47 20L37 26C35 39 11 43 14 30Z" fill="#24202d"/>
+                <use href="#kitten" transform="translate(28 17) rotate(11) scale(.58)"/>
+                <path d="M5 18l7-2M6 23l4-1M8 12l4-1" stroke="#252327" stroke-width="1.5" stroke-linecap="round"/>
+              </g>
+              <g id="friends">
+                <path fill="url(#sun)" d="M11 52Q-4 44 11 22T48 6Q89-6 102 18T98 52Q59 62 11 52"/>
+                <path fill="url(#screenDots)" d="M8 45Q45 13 105 27L98 52Q52 60 8 45"/>
+                <use href="#kitten" transform="translate(54 41) scale(1.04)"/>
+                <path d="M23 55q30 1 63 0" stroke="#24202d" stroke-width="1.6" stroke-linecap="round"/>
+                <use href="#paw" x="39" y="55"/><use href="#paw" x="70" y="55"/>
+                <path d="M34 10l5 4m30 0 5-4M65 8l2-5" stroke="#252327" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g id="ending">
+                <use href="#friends"/>
+                <use href="#butterfly" transform="translate(54 17) rotate(-8)"/>
+              </g>
+              <g id="comicPage">
+                <rect class="sheet" x="47" y="-4" width="126" height="168" rx="6"/>
+                <use href="#peek" x="55" y="14"/>
+                <use href="#leap" x="113" y="14"/>
+                <use href="#ending" x="55" y="85"/>
+              </g>
+              <path id="pointer" d="M0 0L6 26L11 18L18 29L23 26L16 15L26 14Z" fill="#202024" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+            </defs>
+          </svg>
+          <ol>
+            <li>
+              <svg viewBox="29 -28 162 216" aria-hidden="true">
+                <rect x="38" y="-16" width="144" height="192" rx="12" stroke="currentColor" opacity=".34" fill="none" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>
+                <path class="impact" d="M27 107l-14-6m13 14-10 2m177-10 14-6m-13 14 10 2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/>
+                <g class="fall"><use href="#comicPage"/></g>
+                <use class="release" href="#pointer" x="153" y="132"/>
+              </svg>
+              <h3>Drop in your page</h3>
+              <p>
+                A white background makes the gaps between panels easier to spot.
+                Clean up your scan at
+                <a href="https://watercolorscan.com/" target="_blank" rel="noopener">watercolorscan.com</a>.
+              </p>
+            </li>
+            <li>
+              <svg viewBox="29 -28 162 216" aria-hidden="true">
+                <use href="#comicPage"/>
+                <g class="outlines">
+                  <rect class="find" pathLength="1" x="53" y="5" width="55" height="65" rx="3" stroke="#2782f7"/>
+                  <rect class="find" pathLength="1" x="112" y="5" width="55" height="65" rx="3" stroke="#ef5969"/>
+                  <rect class="find" pathLength="1" x="53" y="75" width="114" height="80" rx="3" stroke="#e4990e"/>
+                </g>
+                <g class="order" text-anchor="middle" fill="white">
+                  <g transform="translate(53 5)"><g class="stamp"><circle r="8" fill="#1874e9"/><text y="3.5">1</text></g></g>
+                  <g transform="translate(112 5)"><g class="stamp"><circle r="8" fill="#ea415d"/><text y="3.5">2</text></g></g>
+                  <g transform="translate(53 75)"><g class="stamp"><circle r="8" fill="#ce8000"/><text y="3.5">3</text></g></g>
+                </g>
+              </svg>
+              <h3>Auto-detect panels</h3>
+              <p>
+                Each panel gets an outline and a number in reading order.
+                To change the sequence, drag the thumbnails into place.
+              </p>
+            </li>
+            <li>
+              <svg viewBox="17 -41 186 248" aria-hidden="true">
+                <rect class="sheet" x="29" y="-25" width="162" height="216" rx="7"/>
+                <clipPath id="detailCrop"><rect x="33" y="-21" width="154" height="208" rx="5"/></clipPath>
+                <g clip-path="url(#detailCrop)">
+                  <use href="#peek" transform="translate(-56 -6) scale(2.2)"/>
+                  <use href="#leap" transform="translate(61 25) scale(2.24)"/>
+                  <use href="#ending" transform="translate(122 120) scale(1.65)"/>
+                </g>
+                <g class="outlines" stroke="#ef4960" stroke-linejoin="round">
+                  <polygon class="trace" points="181,101 144,139 55,139 55,57 92,19 181,19"/>
+                  <g class="anchors" fill="white"></g>
+                </g>
+                <use class="pen" href="#pointer" x="181" y="101"/>
+              </svg>
+              <h3>Shape the outline</h3>
+              <p>
+                Drag an edge to fit a speech bubble. If two panels overlap,
+                use the polygon tool to trace around the artwork you want to keep.
+              </p>
+            </li>
+            <li>
+              <svg viewBox="-1 -67 222 296" aria-hidden="true">
+                <g class="fan left"><rect class="sheet" x="59" y="16" width="102" height="136" rx="7"/><use href="#peek" transform="translate(69 45) scale(1.55)"/></g>
+                <g class="fan last"><rect class="sheet" x="59" y="16" width="102" height="136" rx="7"/><use href="#leap" transform="translate(69 45) scale(1.55)"/></g>
+                <g class="front"><rect class="sheet" x="59" y="-1" width="102" height="136" rx="7"/><g transform="translate(65 42) scale(.83)">
+                    <use href="#friends"/>
+                    <g transform="translate(54 17) rotate(-8)"><use class="flutter" href="#butterfly"/></g>
+                  </g></g>
+              </svg>
+              <h3>Export your slides</h3>
+              <p>
+                Swipe through the preview to fine-tune each crop. Export a PNG
+                for each panel, ready for your Instagram carousel.
+              </p>
+            </li>
+          </ol>
+        </section>
+        <section class="faq" aria-labelledby="faqTitle">
+          <h2 id="faqTitle">A few questions</h2>
+          <details name="faq">
+            <summary>Does this use AI?</summary>
+            <p>
+              Nope. I think AI could probably do a better job of figuring out
+              what belongs together. But when a speech bubble ends up on
+              a slide of its own, that’s all thanks to good old-fashioned
+              image processing.
+            </p>
+          </details>
+          <details name="faq">
+            <summary>Are comics uploaded anywhere?</summary>
+            <p>
+              No. The artwork stays on the device. Everything from panel
+              detection to PNG export happens in the browser.
+            </p>
+          </details>
+          <details name="faq">
+            <summary>Is there any tracking?</summary>
+            <p>
+              No. There are no analytics or tracking cookies here.
+            </p>
+          </details>
+          <details name="faq">
+            <summary>How much does it cost?</summary>
+            <p>
+              Nothing. There’s no sign-up, no subscription and no limit on
+              the number of exports.
+            </p>
+          </details>
+          <details name="faq">
+            <summary>Are edits saved?</summary>
+            <p>
+              Only while the tab stays open. Closing or refreshing it clears
+              the edits. The original scan stays untouched.
+            </p>
+          </details>
+          <details name="faq">
+            <summary>Why does this tool exist?</summary>
+            <p>
+              I draw a comic every single day. I originally built this tool for
+              myself to save a little time getting each one ready for Instagram.
+              Then I thought it might help other people spend more time drawing
+              and less time editing, too.
+            </p>
+          </details>
+        </section>
+        <section class="source" aria-labelledby="sourceTitle">
+          <h2 id="sourceTitle">It’s open source</h2>
+          <p>
+            Curious how a bunch of pixels turns into a set of panels?
+            The whole tool is on GitHub, with instructions for running it
+            locally and tinkering with the code.
+          </p>
+          <a href="https://github.com/UARRR/comic-carousel" target="_blank" rel="noopener">
+            View the code on GitHub
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor"
+                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </section>
+      </div>
+    </div>
+    <main id="editor" hidden>
+      <header>
+        <div class="files">
+          <div class="row" id="top">
+            <div class="navigation-action">
+              <button id="open" aria-label="Close comic"></button>
+              <button id="panels" hidden>Panels</button>
+            </div>
+            <div class="row">
+              <button id="undo" aria-label="Undo"></button
+              ><button id="redo" aria-label="Redo"></button>
+            </div>
+          </div>
+          <h2 id="sectionTitle">Panels</h2>
+          <div id="style" hidden>
+            <label for="format">Aspect ratio</label>
+            <select id="format">
+              <option>3:4</option>
+              <option>4:5</option>
+              <option>1:1</option>
+              <option>Custom</option>
+            </select>
+            <div id="custom" class="row" hidden>
+              <input
+                type="number"
+                id="width"
+                aria-label="Width"
+                min="64"
+                max="4096"
+              />
+              ×
+              <input
+                type="number"
+                id="height"
+                aria-label="Height"
+                min="64"
+                max="4096"
+              />
+            </div>
+          </div>
+          <div id="film">
+            <div id="thumbs" aria-label="Reading order"></div>
+          </div>
+          <div class="actions">
+            <button id="slidesTab"><span></span></button>
+            <div class="primary-action">
+              <button id="next">Preview slides →</button>
+              <button id="save"><span>Export</span></button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div id="slideMenu" role="menu" aria-label="Slide actions" hidden>
+        <button id="single" role="menuitem">Save slide</button>
+        <button id="editPanel" role="menuitem">Edit</button>
+        <button id="reset" role="menuitem" hidden>
+          Reset scale and position
+        </button>
+      </div>
+      <section id="stage">
+        <div id="view">
+          <div id="post">
+            <div id="profile" aria-hidden="true">
+              <canvas id="avatar" aria-hidden="true"></canvas
+              ><strong>your_comics</strong><span>•••</span>
+            </div>
+            <div id="page" tabindex="-1">
+              <img id="image" alt="Comic page" draggable="false" /><svg
+                id="overlay"
+                xmlns="http://www.w3.org/2000/svg"
+              ></svg>
+              <div id="slides" hidden>
+                <canvas id="output"></canvas
+                ><canvas id="neighbor" aria-hidden="true" hidden></canvas>
+                <output id="zoomReadout" hidden></output>
+                <div id="centerGuides" aria-hidden="true"></div>
+              </div>
+            </div>
+            <button id="prevSlide" aria-label="Previous slide" hidden></button>
+            <button id="nextSlide" aria-label="Next slide" hidden></button>
+            <span id="badge" aria-hidden="true"></span>
+            <div id="dots" aria-label="Choose slide" role="group" hidden></div>
+            <span id="position" role="status"></span>
+            <div id="social" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"
+                />
+              </svg>
+              <svg viewBox="0 0 24 24">
+                <path d="M20 17a10 10 0 1 0-4 4l6 1Z" />
+              </svg>
+              <svg viewBox="0 0 24 24">
+                <path d="M2 3h20l-7 19-4-10Z M11 12 22 3" />
+              </svg>
+              <svg viewBox="0 0 24 24"><path d="M4 3h16v19l-8-6-8 6Z" /></svg>
+            </div>
+          </div>
+        </div>
+        <div id="hint" role="status"></div>
+        <nav id="canvasTools" aria-label="Editing tools">
+          <div id="drawing">
+            <button data-tool="select">Select</button
+            ><button data-tool="draw">Draw</button
+            ><button data-tool="polygon">Polygon</button>
+          </div>
+        </nav>
+        <div id="context" hidden>
+          <button id="merge" hidden>Merge</button>
+          <button id="remove" aria-label="Delete"></button>
+        </div>
+        <div id="pathTools" hidden>
+          <button id="backPoint">Back</button
+          ><button id="finish">Finish</button>
+        </div>
+        <canvas id="loupe" width="216" height="216" hidden></canvas>
+      </section>
+    </main>
+
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>
