@@ -52,11 +52,28 @@ body.drag .panelDrop use {
     translate: var(--offset);
   }
 }
-#welcome #selectScans {
+.importActions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 16px;
+}
+#welcome .importActions :is(#selectScans, #tryExample) {
+  margin: 0;
+  padding: 0 16px;
+  border-radius: 10px;
   cursor: pointer;
 }
-#welcome #selectScans:active {
+#welcome #tryExample {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  min-width: 104px;
+}
+#welcome #tryExample:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+#welcome #tryExample:disabled { cursor: progress }
+#welcome .importActions :is(#selectScans, #tryExample):active {
   scale: .96;
 }
 .guide {
@@ -152,7 +169,7 @@ body.drag .panelDrop use {
   #welcome .formats { max-width: 24ch; margin-inline: auto }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #welcome #selectScans { transition: scale .12s, background-color .18s }
+  #welcome .importActions :is(#selectScans, #tryExample) { transition: scale .12s, background-color .18s }
   .playing :is(.fall,.release,.find,.fan,.front) {
     animation: var(--motion) 2.3s cubic-bezier(.42,0,.24,1) both;
   }

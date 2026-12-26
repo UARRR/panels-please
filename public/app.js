@@ -308,12 +308,14 @@ function revealEditor(origin) {
       { duration: 240, delay: 60, fill: "backwards", easing },
     );
 }
+let exampleRequest;
 async function load(file) {
   if (!file || loading || editor.inert) return;
   if (!["image/jpeg", "image/webp", "image/png"].includes(file.type))
     return notice("Choose a PNG, JPEG or WebP image.");
   if (!editor.hidden && !confirm("Replace this comic and discard its edits?"))
     return;
+  exampleRequest?.abort();
   const entering =
     editor.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   loading = true;
@@ -356,6 +358,28 @@ async function load(file) {
   }
 }
 $("importChoices").onclick = () => $("file").click();
+$("tryExample").onclick = async (event) => {
+  event.stopPropagation();
+  if (loading || exampleRequest) return;
+  const button = event.currentTarget;
+  button.disabled = true;
+  button.textContent = "Loading…";
+  exampleRequest = new AbortController();
+  try {
+    const response = await fetch("./example.png", { signal: exampleRequest.signal });
+    if (!response.ok) throw new Error(response.statusText);
+    const blob = await response.blob();
+    if (exampleRequest.signal.aborted) return;
+    exampleRequest = null;
+    await load(new File([blob], "example.png", { type: "image/png" }));
+  } catch (error) {
+    if (error.name !== "AbortError") notice("Couldn’t load the sample comic. Please try again.");
+  } finally {
+    exampleRequest = null;
+    button.textContent = "Try it out";
+    button.disabled = false;
+  }
+};
 $("file").onchange = (e) => {
   load(e.target.files[0]);
   e.target.value = "";
