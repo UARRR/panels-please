@@ -251,7 +251,7 @@ body.drag .panelDrop use {
   margin: clamp(52px, 6vw, 80px) auto 0;
   text-align: left;
 }
-#welcome :is(#faqTitle, #sourceTitle) {
+#welcome :is(#faqTitle, #sourceTitle, #makerTitle) {
   margin-bottom: 28px;
   font: 630 clamp(30px, 4vw, 42px)/1.15 Fraunces, Georgia, serif;
   letter-spacing: -.045em;
@@ -313,12 +313,12 @@ body.drag .panelDrop use {
   }
 }
 
-.source {
+.source, .maker {
   max-width: 500px;
   margin: clamp(72px, 10vw, 112px) auto 0;
 }
 #welcome .source #sourceTitle { margin-bottom: 16px }
-.source p {
+.source p, .maker p {
   margin: 0 auto 12px;
   font-size: 17px;
   line-height: 1.55;
@@ -338,4 +338,45 @@ body.drag .panelDrop use {
 @media (prefers-reduced-motion: no-preference) {
   .source a svg { transition: translate 180ms ease-out }
   .source a:is(:hover, :focus-visible) svg { translate: 2px -2px }
+}
+
+.maker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 26px;
+  max-width: 680px;
+  padding: clamp(22px, 5vw, 40px);
+  border-radius: 24px;
+  background: #88888814;
+  text-align: left;
+}
+#welcome .maker #makerTitle {
+  margin-bottom: 12px;
+  text-align: left;
+  font-size: clamp(26px, 4vw, 36px);
+}
+.maker p {
+  grid-column: 2;
+  margin-inline: 0;
+  text-wrap: pretty;
+}
+.maker p:last-child { margin-bottom: 0 }
+.maker img {
+  display: block;
+  grid-row: 1 / span 3;
+  border-radius: 50%;
+  outline: 1px solid #0001;
+  outline-offset: -1px;
+}
+.maker a {
+  color: var(--ink);
+  text-decoration-color: var(--muted);
+  text-underline-offset: 3px;
+}
+.maker a:hover { text-decoration-color: currentColor }
+@media (max-width: 560px) {
+  .maker { column-gap: 14px; align-items: center }
+  .maker img { grid-row: 1; width: 48px; height: 48px }
+  #welcome .maker #makerTitle { margin: 0; font-size: clamp(22px, 6.9vw, 28px) }
+  .maker p { grid-column: 1 / -1; margin: 16px 0 0 }
 }

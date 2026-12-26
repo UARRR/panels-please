@@ -905,9 +905,6 @@ function refresh() {
   $("custom").hidden = state.format !== "Custom";
   $("undo").disabled = !undo.length;
   $("redo").disabled = !redo.length;
-  $("prevSlide").disabled = !hasSelection || second !== null || !state.index;
-  $("nextSlide").disabled =
-    !hasSelection || second !== null || state.index >= count - 1;
 
   $("slidesTab").querySelector("span").textContent = preview
     ? "Slides " + count

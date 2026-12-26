@@ -120,8 +120,11 @@ export function createCarousel({
     scheduleWarm(switching ? 430 : active ? 210 : 120);
     $("canvasTools").hidden = active;
     $("view").classList.toggle("instagram", active);
-    $("prevSlide").hidden = !active || index === 0;
-    $("nextSlide").hidden = !active || index === count - 1;
+    // Swipes and arrow clicks update the carousel without a full editor refresh.
+    const prev = $("prevSlide");
+    const next = $("nextSlide");
+    prev.hidden = prev.disabled = !active || index <= 0;
+    next.hidden = next.disabled = !active || index >= count - 1;
     dots.hidden = $("badge").hidden = !active || count < 2;
     $("position").textContent = active
       ? "Slide " + (index + 1) + " of " + count
