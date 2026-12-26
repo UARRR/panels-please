@@ -1,4 +1,4 @@
-# Comic carousel maker
+# Panels, Please!
 
 Turn a scanned comic page into individual PNG slides for Instagram. Panel detection, editing and export all run locally in the browser.
 
