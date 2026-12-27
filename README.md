@@ -37,7 +37,7 @@ Hold H to see the original. Use D for Draw, S for Select, P for Polygon, Escape 
 
 ## Preview and export
 
-Choose the aspect ratio or custom dimensions. Each slide is exported as a losslessly compressed PNG. The editor adjusts the whitespace around each drawing on a white background. On phones, use the aspect ratio selector beside Slides. Choose Custom to reveal the width and height fields. Swipe horizontally with two fingers on a trackpad or one finger on a touchscreen to change slides. The side arrows, arrow keys and dots also switch slides.
+Choose the aspect ratio or custom dimensions. The 3:4, 4:5 and 1:1 presets export at 2160 × 2880, 2160 × 2700 and 2160 × 2160 pixels respectively. Slides are resampled from the original image with Lanczos-3 and saved as losslessly compressed PNGs. The editor adjusts the whitespace around each drawing on a white background. On phones, use the aspect ratio selector beside Slides. Choose Custom to reveal the width and height fields. Swipe horizontally with two fingers on a trackpad or one finger on a touchscreen to change slides. The side arrows, arrow keys and dots also switch slides.
 
 Choose **Preview slides →** to review your slides. **← Panels** returns to the editor. Preview starts on slide 1 and shows the local slides in a simulated Instagram post with a sample account and decorative icons. The preview stays out of exports.
 

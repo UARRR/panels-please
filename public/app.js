@@ -12,7 +12,7 @@ import {
 import { canvasNavigation } from "./navigation.js";
 import { transitionPanel, resetTransition } from "./transition.js";
 import { shareSlides } from "./share.js";
-import { render, framedSlide } from "./render.js";
+import { render, renderExport, framedSlide } from "./render.js?v=3";
 import { downloadZip } from "./client-zip.js";
 const $ = (id) => document.getElementById(id);
 const editor = $("editor"),
@@ -68,8 +68,8 @@ const fresh = () => ({
   outlines: [],
   index: 0,
   format: "3:4",
-  width: 1080,
-  height: 1440,
+  width: 2160,
+  height: 2880,
 });
 const panel = (p) => ({
   points: isBox(p) ? rect(...bounds(p)) : p,
@@ -1686,8 +1686,8 @@ $("format").onchange = (e) => {
   state.format = e.target.value;
   if (state.format !== "Custom") {
     const [w, h] = state.format.split(":").map(Number);
-    state.width = 1080;
-    state.height = (1080 * h) / w;
+    state.width = 2160;
+    state.height = (2160 * h) / w;
   }
   refresh();
 };
@@ -1773,7 +1773,7 @@ async function save(index = null) {
   const canvas = document.createElement("canvas");
   async function blob(i) {
     notice("Saving slide " + (i + 1) + " of " + state.panels.length + "…", 0);
-    render(canvas, image, slidePanel(state.panels[i]), state);
+    await renderExport(canvas, image, slidePanel(state.panels[i]), state);
     return new Promise((resolve, reject) =>
       canvas.toBlob(
         (b) => (b ? resolve(b) : reject(Error("Encoding failed"))),

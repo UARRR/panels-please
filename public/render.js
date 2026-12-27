@@ -1,3 +1,4 @@
+import { weights, horizontal } from "./lanczos.js";
 import { bounds } from "./geometry.js";
 // Bounding rectangle of the artwork in slide coordinates, before clipping.
 export function artworkRect(source, panel, width, height) {
@@ -112,4 +113,81 @@ export function framedSlide(source, panel, settings) {
     fits.set(panel, cached);
   }
   return { ...panel, scale: panel.scale * cached.fit };
+}
+
+// Export in strips so even a large scan never needs a full-size intermediate.
+// Clip before filtering to keep ink from adjacent panels out of the kernel.
+export async function renderExport(canvas, source, panel, { width, height }) {
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, width, height);
+  const box = artworkRect(source, panel, width, height);
+  const x0 = Math.max(0, Math.floor(box.x));
+  const y0 = Math.max(0, Math.floor(box.y));
+  const x1 = Math.min(width, Math.ceil(box.x + box.width));
+  const y1 = Math.min(height, Math.ceil(box.y + box.height));
+  if (x1 <= x0 || y1 <= y0) return;
+
+  const sw = source.naturalWidth, sh = source.naturalHeight;
+  const [l, t, r, b] = bounds(panel.points);
+  const left = Math.floor(l * sw), top = Math.floor(t * sh);
+  const w = Math.ceil(r * sw) - left, h = Math.ceil(b * sh) - top;
+  const cols = weights(w, x0, x1, box.x - (l * sw - left) * box.k, box.k);
+  const rows = weights(h, y0, y1, box.y - (t * sh - top) * box.k, box.k);
+  const strip = document.createElement("canvas");
+  strip.width = w;
+  strip.height = Math.min(h, 128);
+  const input = strip.getContext("2d", { willReadFrequently: true });
+  const outline = new Path2D();
+  for (const [x, y] of panel.points) outline.lineTo(x * sw - left, y * sh - top);
+  outline.closePath();
+
+  const buffer = ctx.createImageData(cols.length, 64);
+  const stride = cols.length * 3;
+  const sum = new Float32Array(stride);
+  const cache = Array.from({ length: Math.max(...rows.map(row => row.taps.length)) },
+    () => new Float32Array(stride));
+  let next = rows[0].first, base = -128, pixels;
+  let lastYield = performance.now();
+  for (let y = 0; y < rows.length; y++) {
+    const { first, taps } = rows[y];
+    // Rows enter the filter in order and can be reused across output lines.
+    for (; next < first + taps.length; next++) {
+      if (next >= base + strip.height) {
+        base = next;
+        input.fillStyle = "#fff";
+        input.fillRect(0, 0, w, strip.height);
+        input.save();
+        input.translate(0, -base);
+        input.clip(outline);
+        input.drawImage(source, -left, -top);
+        input.restore();
+        pixels = input.getImageData(0, 0, w, strip.height).data;
+      }
+      horizontal(pixels, (next - base) * w * 4, cols, cache[next % cache.length]);
+    }
+    sum.fill(0);
+    for (let j = 0; j < taps.length; j++) {
+      const line = cache[(first + j) % cache.length], weight = taps[j];
+      for (let p = 0; p < stride; p++) sum[p] += line[p] * weight;
+    }
+    const line = y % buffer.height;
+    let offset = line * cols.length * 4;
+    for (let p = 0; p < stride; p += 3) {
+      buffer.data[offset++] = sum[p];
+      buffer.data[offset++] = sum[p + 1];
+      buffer.data[offset++] = sum[p + 2];
+      buffer.data[offset++] = 255;
+    }
+    if (line === buffer.height - 1 || y === rows.length - 1) {
+      ctx.putImageData(buffer, x0, y0 + y - line, 0, 0, cols.length, line + 1);
+      if (performance.now() - lastYield > 32) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        lastYield = performance.now();
+      }
+    }
+  }
+  strip.width = strip.height = 0;
 }
