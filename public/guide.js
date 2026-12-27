@@ -1,18 +1,43 @@
+const demo = document.querySelector(".walkthrough video");
+const playDemo = document.querySelector(".walkthrough button");
+demo.controls = false;
+playDemo.hidden = false;
+playDemo.addEventListener("click", () => {
+  playDemo.hidden = true;
+  demo.controls = true;
+  demo.focus({ preventScroll: true });
+  demo.play().catch(() => {
+    // Keep native controls available if the browser blocks playback.
+  });
+});
+demo.addEventListener("ended", () => {
+  demo.controls = false;
+  playDemo.hidden = false;
+});
+new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting && !document.fullscreenElement) demo.pause();
+}).observe(demo);
+
 const drawings = [...document.querySelectorAll(".guide li svg")];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const visible = new Set();
-let active, restart;
+// Each drawing starts on entry, even while a neighboring step is playing.
+const playback = new Map();
 
-// Skip offscreen steps so the reader never waits for a gesture they can't see.
 function updatePlayback() {
-  const enabled = !document.hidden && !reduced.matches;
-  if (enabled && active && visible.has(active)) return;
-
-  clearTimeout(restart);
-  active?.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
-  active?.classList.remove("playing");
-  active = undefined;
-  if (enabled && visible.size) playNext(-1);
+  for (const svg of drawings) {
+    const enabled = visible.has(svg) && !document.hidden && !reduced.matches;
+    if (enabled && !playback.has(svg)) {
+      const session = {};
+      playback.set(svg, session);
+      play(svg, session);
+    } else if (!enabled && playback.has(svg)) {
+      clearTimeout(playback.get(svg).restart);
+      playback.delete(svg);
+      svg.classList.remove("playing");
+      svg.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+    }
+  }
 }
 
 // Drive the pen, outline and anchor pops from the same polygon vertices.
@@ -57,41 +82,30 @@ function guidePolygon() {
   return { svg, trace };
 }
 
-async function playNext(previous) {
-  const index = drawings.findIndex((svg, i) => i > previous && visible.has(svg));
-  if (index < 0) {
-    restart = setTimeout(() => playNext(-1), 550);
-    return;
-  }
-
-  const svg = drawings[index];
-  active = svg;
+async function play(svg, session) {
   svg.classList.add("playing");
   if (svg === outline.svg) outline.trace();
   const animations = svg.getAnimations({ subtree: true });
-  if (!animations.length) {
-    svg.classList.remove("playing");
-    active = undefined;
-    return;
-  }
   try {
-    await Promise.all(animations.map((animation) => animation.finished));
+    await Promise.all(animations.map(animation => animation.finished));
   } catch {
-    // Scrolling away or turning on reduced motion cancels the current pass.
+    // Leaving the viewport cancels the current pass.
     return;
   }
+  if (playback.get(svg) !== session) return;
   svg.classList.remove("playing");
-  active = undefined;
-  playNext(index);
+  const pause = svg.classList.contains("detection") ? 60 : 550;
+  if (animations.length) session.restart = setTimeout(() => play(svg, session), pause);
 }
 
-const observer = new IntersectionObserver((entries) => {
-  for (const entry of entries) {
-    if (entry.intersectionRatio >= 0.45) visible.add(entry.target);
-    else visible.delete(entry.target);
+// Separate entry and exit thresholds avoid restarting on small scroll reversals.
+const observer = new IntersectionObserver(entries => {
+  for (const { target, intersectionRatio } of entries) {
+    if (intersectionRatio >= 0.25) visible.add(target);
+    else if (intersectionRatio < 0.05) visible.delete(target);
   }
   updatePlayback();
-}, { threshold: 0.45 });
+}, { threshold: [0.05, 0.25] });
 
 drawings.forEach(svg => observer.observe(svg));
 document.addEventListener("visibilitychange", updatePlayback);
