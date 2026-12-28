@@ -58,7 +58,6 @@ const icons = {
 
   slidesTab: "M3 3h14v14H3zM7 21h14V7",
   editPanel: "M3 21l2-6L17 3l4 4L9 19zM14 6l4 4",
-  layouts: "M3 4h18v16H3zM3 11h18M11 11v9",
   undo: "M8 4 3 9l5 5M3 9h12a6 6 0 0 1 0 12h-4",
   redo: "M16 4l5 5-5 5M21 9H9a6 6 0 0 0 0 12h4",
   polygon: "M3 6l10-4 8 8-4 10-13 1z",
@@ -436,42 +435,6 @@ async function openFiles(files) {
     notice(e instanceof SyntaxError ? "Invalid layout JSON." : e.message);
   }
 }
-$("layouts").onclick = () => $("layoutDialog").showModal();
-$("importLayout").onclick = () => {
-  $("layoutDialog").close();
-  $("layoutFile").click();
-};
-$("layoutFile").onchange = (e) => {
-  openFiles([...e.target.files]);
-  e.target.value = "";
-};
-$("saveLayout").onclick = () => {
-  $("layoutDialog").close();
-  try {
-    const width = image.naturalWidth,
-      height = image.naturalHeight;
-    const ratio =
-      state.format === "Custom"
-        ? state.width + ":" + state.height
-        : state.format;
-    const layout = readLayout(
-      { width, height, ratio, panels: state.panels },
-      width,
-      height,
-    );
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(
-      new Blob([JSON.stringify(layout, null, 2) + "\n"], {
-        type: "application/json",
-      }),
-    );
-    link.download = sourceName + "-layout.json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-  } catch (error) {
-    notice(error.message);
-  }
-};
 $("file").onchange = (e) => {
   openFiles([...e.target.files]);
   e.target.value = "";
@@ -1901,7 +1864,6 @@ for (const id of ["width", "height"])
       state[id] = clamp(Math.round(+e.target.value), 64, 4096);
     });
 window.onkeydown = (e) => {
-  if ($("layoutDialog").open) return;
   if (sorting?.frame) {
     if (e.key === "Escape") endSort(e);
     return;

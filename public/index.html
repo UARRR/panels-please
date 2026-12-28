@@ -279,7 +279,6 @@
               <button id="panels" hidden>Panels</button>
             </div>
             <div class="row">
-              <button id="layouts" aria-label="Panel layout" aria-haspopup="dialog"></button>
               <button id="undo" aria-label="Undo"></button
               ><button id="redo" aria-label="Redo"></button>
             </div>
@@ -414,14 +413,6 @@
         <progress aria-label="Slides exported"></progress>
       </div>
     </div>
-    <input id="layoutFile" type="file" accept=".json" hidden />
-    <dialog id="layoutDialog" aria-labelledby="layoutTitle">
-      <h2 id="layoutTitle">Panel layout</h2>
-      <p>Save the outlines, order and framing as JSON. Open the same image to use the layout again.</p>
-      <button id="saveLayout">Save layout</button>
-      <button id="importLayout">Import layout</button>
-      <form method="dialog"><button>Cancel</button></form>
-    </dialog>
     <div id="notice" role="status" hidden></div>
   </body>
 </html>
