@@ -1,5 +1,3 @@
-import { imageSources } from "./sources.js";
-
 // Separate the original files from the small records read by the home screen.
 function openLibrary() {
   return new Promise((resolve, reject) => {
@@ -35,7 +33,7 @@ function thumbnail(image) {
   return canvas.toDataURL("image/jpeg", 0.88);
 }
 
-export function library({ load, notice, snapshot, openFiles }) {
+export function library({ load, notice, snapshot }) {
   const byId = (id) => document.getElementById(id);
   const grid = byId("recentList");
   const edit = byId("manageComics");
@@ -186,7 +184,13 @@ export function library({ load, notice, snapshot, openFiles }) {
   });
   window.addEventListener("pagehide", flush);
   byId("appHelp").onclick = () => byId("helpButton").click();
-  imageSources(byId("chooseComic"), openFiles);
+  const picker = byId("file");
+  // A mixed image and JSON filter can hide the photo library on phones.
+  if (navigator.maxTouchPoints || matchMedia("(pointer: coarse)").matches) {
+    picker.accept = "image/*";
+    picker.multiple = false;
+  }
+  byId("chooseComic").onclick = () => picker.click();
   byId("welcome").setAttribute("aria-labelledby", "appName");
   show();
   return {

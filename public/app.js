@@ -109,10 +109,10 @@ function notice(msg, delay = 3000) {
 
 let home;
 if (document.documentElement.classList.contains("installed")) {
-  const {library} = await import("./library.js?v=3");
+  const {library} = await import("./library.js?v=4");
   $("appTemplate").replaceWith($("appTemplate").content);
   home = library({
-    load, notice, openFiles,
+    load, notice,
     snapshot: () => worker ? null : { ...state, preview, hasSelection },
   });
 }
@@ -374,7 +374,7 @@ async function load(file, layout, draft) {
     await image.decode();
     let origin;
     if (entering) {
-      const area = (home ? document.querySelector("#appHome .imageSources") || $("chooseComic") : $("importChoices")).getBoundingClientRect();
+      const area = $(home ? "chooseComic" : "importChoices").getBoundingClientRect();
       origin = {
         x: area.left + area.width / 2,
         y: (Math.max(0, area.top) + Math.min(innerHeight, area.bottom)) / 2,
