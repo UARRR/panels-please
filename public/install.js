@@ -1,5 +1,8 @@
 // The preview links only work on a local development server.
-export function installTip(busy) {
+export function installTip(busy, {
+  key = "panels-please:install-tip",
+  editing = () => !document.getElementById("editor").hidden,
+} = {}) {
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const preview = local && new URLSearchParams(location.search).get("install");
   const ua = navigator.userAgent;
@@ -12,11 +15,9 @@ export function installTip(busy) {
     navigator.standalone;
   if (installed() || (!ios && !android)) return;
 
-  const key = "panels-please:install-tip";
   const dialog = document.getElementById("installTip");
   const install = dialog.querySelector(".installNow");
   const steps = dialog.querySelector("ol");
-  const editor = document.getElementById("editor");
   let promptEvent,
     timer,
     started = null,
@@ -113,7 +114,7 @@ export function installTip(busy) {
     timer = setTimeout(show, remaining);
   }
   function show() {
-    if (editor.hidden || suppressed || installed() || optedOut())
+    if (!editing() || suppressed || installed() || optedOut())
       return reset();
     if (document.hidden) return;
     if (

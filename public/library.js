@@ -1,3 +1,5 @@
+import { imageSources } from "./sources.js";
+
 // Separate the original files from the small records read by the home screen.
 function openLibrary() {
   return new Promise((resolve, reject) => {
@@ -33,7 +35,7 @@ function thumbnail(image) {
   return canvas.toDataURL("image/jpeg", 0.88);
 }
 
-export function library({ load, notice, snapshot }) {
+export function library({ load, notice, snapshot, openFiles }) {
   const byId = (id) => document.getElementById(id);
   const grid = byId("recentList");
   const edit = byId("manageComics");
@@ -184,7 +186,7 @@ export function library({ load, notice, snapshot }) {
   });
   window.addEventListener("pagehide", flush);
   byId("appHelp").onclick = () => byId("helpButton").click();
-  byId("chooseComic").onclick = () => byId("file").click();
+  imageSources(byId("chooseComic"), openFiles);
   byId("welcome").setAttribute("aria-labelledby", "appName");
   show();
   return {
