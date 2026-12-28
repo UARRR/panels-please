@@ -1,0 +1,145 @@
+#installTip {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 440px);
+  max-width: 100%;
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+  margin: 0 auto;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-radius: 30px 30px 0 0;
+  box-shadow: 0 -12px 64px #0001;
+}
+#installTip::backdrop {
+  background: #07071265;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+#installTip section {
+  padding: 28px 24px calc(22px + env(safe-area-inset-bottom));
+  text-align: center;
+  font:
+    15px/1.45 system-ui,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+#installTip img {
+  display: block;
+  margin: auto;
+}
+#installTip h2 {
+  outline: none;
+  font:
+    650 29px/1.1 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  margin: 16px 0 9px;
+}
+#installTip p {
+  margin: 0;
+  color: var(--muted);
+  text-wrap: balance;
+}
+#installTip ol {
+  margin: 22px 0;
+  padding: 0;
+  text-align: left;
+  list-style: none;
+  counter-reset: step;
+}
+#installTip li {
+  position: relative;
+  padding: 10px 0 10px 39px;
+  min-height: 46px;
+  text-wrap: pretty;
+}
+#installTip li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  top: 8px;
+  left: 0;
+  background: var(--field, #f1f1f5);
+  width: 26px;
+  border-radius: 50%;
+  font: 650 13px/26px system-ui;
+  text-align: center;
+}
+#installTip svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.2em;
+}
+#installTip p:last-of-type {
+  font-size: 13px;
+  margin: 20px 0 16px;
+}
+#installTip button {
+  border: none;
+  cursor: pointer;
+  min-height: 48px;
+  width: 100%;
+  border-radius: 15px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 16px system-ui;
+}
+#installTip .installNever {
+  margin: 4px 0 -12px;
+  font-size: 15px;
+  font-weight: 500;
+  background: none;
+  color: var(--muted);
+}
+#installTip .installClose:first-child {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  min-height: 44px;
+  width: 44px;
+  padding: 4px;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+}
+#installTip .installClose:first-child svg {
+  display: block;
+  width: 36px;
+  height: 36px;
+  padding: 4px;
+  stroke-width: 2.4;
+  border-radius: 50%;
+  background: var(--field, #f1f1f5);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+#installTip .installClose:first-child:active svg {
+  transform: scale(.92);
+  background: var(--line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #installTip[open] {
+    animation: tip-up 0.34s cubic-bezier(0.16, 0.88, 0.25, 1);
+  }
+  #installTip[open]::backdrop {
+    animation: tip-in 0.25s ease-out;
+  }
+  @keyframes tip-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes tip-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

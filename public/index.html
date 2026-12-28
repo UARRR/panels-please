@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./mascot-180.png" />
     <meta name="apple-mobile-web-app-title" content="Panels, Please!" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
@@ -22,8 +22,17 @@
     <link rel="stylesheet" href="editor.css?v=5" />
     <link rel="stylesheet" href="mobile.css?v=2" media="(max-width:759px),(max-height:510px)" />
     <link rel="stylesheet" href="guide.css?v=5" />
+    <script>
+      const localPreview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+        && new URLSearchParams(location.search).get("pwa") === "1";
+      if (localPreview || matchMedia("(display-mode: standalone)").matches || navigator.standalone) {
+        document.documentElement.classList.add("installed");
+      }
+    </script>
+    <link rel="stylesheet" href="install.css?v=2">
+    <link rel="stylesheet" href="library.css?v=2">
     <script type="module" src="guide.js?v=3"></script>
-    <script type="module" src="app.js?v=10"></script>
+    <script type="module" src="app.js?v=14"></script>
   </head>
   <body>
     <input
@@ -34,6 +43,36 @@
     />
     <div id="welcome" role="main" aria-labelledby="pageTitle">
       <div id="dropNotice" role="status" hidden></div>
+      <template id="appTemplate">
+        <div id="appHome">
+          <button id="appHelp" aria-label="Canvas guide" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.7 2.5c-1.3.8-1.7 1.2-1.7 2.2M12 17v.1"/></svg>
+          </button>
+          <div class="launch">
+            <img src="./mascot-192.png" alt="" width="88">
+            <h1 id="appName">Panels, Please!</h1>
+            <button id="chooseComic">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.5"/><path d="m4 19 5-5 3 3 5-6 4 5"/></svg>
+              Choose a comic
+            </button>
+            <p class="scanTip">
+              Working with a photo or an untreated scan?<br>
+              <a href="https://tools.uarrr.org/watercolorscan/" target="_blank" rel="noopener">Clean it up with Watercolor Scan <span aria-hidden="true">↗</span></a>
+            </p>
+          </div>
+          <section id="recentComics" aria-labelledby="recentTitle" hidden>
+            <div><h2 id="recentTitle">Recently edited</h2><button id="manageComics">Edit</button></div>
+            <div id="recentList"></div>
+          </section>
+          <template id="recentCard">
+            <div>
+              <button class="comic"><img alt=""><strong></strong><small></small></button>
+              <button class="forget" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            </div>
+          </template>
+          <p id="libraryNote">Comics and edits stay on this device.</p>
+        </div>
+      </template>
       <div id="start">
         <svg class="panelMark" viewBox="0 0 40 34" aria-hidden="true">
           <ellipse cx="20" cy="31" rx="10" ry="1.4" fill="currentColor" opacity=".09"/>
@@ -393,6 +432,21 @@
       </section>
     </main>
 
+    <dialog id="installTip" aria-labelledby="installTitle" aria-describedby="installInfo">
+      <section>
+        <button class="installClose" aria-label="Close install instructions">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+        <img src="./mascot-192.png" width="72" height="72" alt="" loading="lazy">
+        <h2 id="installTitle" tabindex="-1" autofocus>Add to Home Screen</h2>
+        <p id="installInfo">Add the free Panels, Please! app to your Home Screen to work offline and pick up where you left off.</p>
+        <ol hidden></ol>
+        <p>Export this comic before switching. Edits in this tab won’t carry over.</p>
+        <button class="installNow" hidden>Install Panels, Please!</button>
+        <button class="installClose">Got it</button>
+        <button class="installNever">Don’t show again</button>
+      </section>
+    </dialog>
     <dialog id="canvasGuide" aria-labelledby="helpTitle">
       <div class="help-surface">
         <div class="help-heading">

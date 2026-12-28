@@ -1,3 +1,4 @@
+import { installTip } from "./install.js?v=2";
 import { readLayout, slideSize } from "./layout.js";
 import { mobileDock, mobileSort } from "./mobile.js?v=2";
 import { detect as detectPanels } from "./detector.js";
@@ -106,6 +107,16 @@ function notice(msg, delay = 3000) {
   if (delay) timeout = setTimeout(() => ($("notice").hidden = true), delay);
 }
 
+let home;
+if (document.documentElement.classList.contains("installed")) {
+  const {library} = await import("./library.js?v=2");
+  $("appTemplate").replaceWith($("appTemplate").content);
+  home = library({
+    load, notice,
+    snapshot: () => worker ? null : { ...state, preview, hasSelection },
+  });
+}
+
 let second = null,
   hasSelection = false,
   guides = [],
@@ -151,7 +162,7 @@ function historyMove(from, to) {
 }
 $("undo").onclick = () => historyMove(undo, redo);
 $("redo").onclick = () => historyMove(redo, undo);
-function detect(layout) {
+function detect(layout, saved) {
   cancelDetection();
   findingTimer = setTimeout(() => notice("Finding panels…", 0), 450);
   const canvas = document.createElement("canvas"),
@@ -165,6 +176,15 @@ function detect(layout) {
   const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
   overview = canvas;
   sourceFeatures = features(data);
+  if (saved) {
+    cancelDetection();
+    const { preview: resumePreview, hasSelection: selected, ...restored } = saved;
+    state = restored;
+    hasSelection = selected;
+    setTool(resumePreview && current() ? "preview" : "select", false);
+    refresh();
+    return;
+  }
   if (layout) return applyLayout(layout);
   function applyDetection(data) {
     cancelDetection();
@@ -246,7 +266,17 @@ function revealPanels() {
     }
   }
 }
+async function leaveComic() {
+  if (editor.inert || loading) return;
+  editor.inert = true;
+  try {
+    if (await home.leave()) closePage();
+  } finally {
+    editor.inert = false;
+  }
+}
 function closePage() {
+  tip?.reset();
   navigation.stop();
   cancelAnimationFrame(paintFrame);
   paintFrame = null;
@@ -271,6 +301,7 @@ function closePage() {
   notice("");
 }
 $("open").onclick = () => {
+  if (home) return leaveComic();
   if (confirm("Close this comic and discard its edits?")) closePage();
 };
 // Animate from the visible part of the drop area, including on scrolled phones.
@@ -308,11 +339,11 @@ function revealEditor(origin) {
     );
 }
 let exampleRequest;
-async function load(file, layout) {
+async function load(file, layout, draft) {
   if (!file || loading || editor.inert) return;
   if (!["image/jpeg", "image/webp", "image/png"].includes(file.type))
     return notice("Choose a PNG, JPEG or WebP image.");
-  if (!editor.hidden && !confirm("Replace this comic and discard its edits?"))
+  if (!home && !editor.hidden && !confirm("Replace this comic and discard its edits?"))
     return;
   exampleRequest?.abort();
   const entering =
@@ -331,18 +362,24 @@ async function load(file, layout) {
         return notice(error.message);
       }
     }
-    if (!editor.hidden) closePage();
+    if (!editor.hidden) {
+      if (home && !await home.leave()) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      closePage();
+    }
     sourceName = file.name.replace(/\.[^.]*$/, "") || "comic";
     image.src = url;
     await image.decode();
     let origin;
     if (entering) {
-      const area = $("importChoices").getBoundingClientRect();
+      const area = $(home ? "chooseComic" : "importChoices").getBoundingClientRect();
       origin = {
         x: area.left + area.width / 2,
         y: (Math.max(0, area.top) + Math.min(innerHeight, area.bottom)) / 2,
       };
-      await $("start").animate(
+      await $(home ? "appHome" : "start").animate(
         [
           { opacity: 1, scale: 1 },
           { opacity: 0, scale: 0.975 },
@@ -355,7 +392,9 @@ async function load(file, layout) {
     navigation.reset();
     setTool("select");
     if (mobile.matches && innerHeight > 600) sheet("slides", false);
-    detect(layout);
+    detect(layout, draft?.state);
+    home?.start(file, image, draft);
+    tip?.opened();
     if (origin) revealEditor(origin);
   } catch (err) {
     URL.revokeObjectURL(url);
@@ -522,6 +561,7 @@ const carousel = createCarousel({
     const rows = $("thumbs").children;
     rows[state.index].firstElementChild.setAttribute("aria-pressed", "false");
     choose(next);
+    home?.changed();
     rows[next].firstElementChild.setAttribute("aria-pressed", "true");
     rows[next].scrollIntoView({ block: "nearest", inline: "nearest" });
     carousel.update(true, next, state.panels.length);
@@ -555,6 +595,7 @@ const carousel = createCarousel({
       zoomTimer = setTimeout(() => (readout.hidden = true), 800);
     }
     Object.assign(p, { scale: next, x, y });
+    home?.changed();
     requestPaint();
   },
   finishArtwork() {
@@ -1031,6 +1072,7 @@ function thumbnails() {
   updateFilmEdges();
 }
 function refresh() {
+  home?.changed();
   $("zoomReadout").hidden = true;
   closeMenu();
   if (preview && !current()) setTool("select", false);
@@ -2015,6 +2057,11 @@ async function save(index = null) {
   }
 }
 $("save").onclick = () => save();
+
+const tip = installTip(() =>
+  loading || editor.inert || drag || sorting || menuTrigger || points.length ||
+  document.activeElement.matches("input")
+);
 
 if ("serviceWorker" in navigator && window.isSecureContext) {
   navigator.serviceWorker.register("./sw.js").catch((error) => {
