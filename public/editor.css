@@ -221,12 +221,28 @@ select {
 #overlay [data-index] {
   cursor: move;
 }
-#overlay [data-point],
-#overlay [data-edge] {
-  cursor: grab;
+#overlay :is([data-point], [data-edge], [data-insert]),
+#overlay.drawing .close-outline circle {
+  cursor: pointer;
 }
-#overlay [data-insert] {
-  cursor: copy;
+@media (any-hover: hover) {
+  /* Highlight the visible handle even over its larger transparent hit area. */
+  #overlay .handles [data-point]:hover circle:first-child,
+  #overlay .close-outline:hover circle:first-child {
+    r: 7px;
+    fill: currentColor;
+    stroke: white;
+    stroke-width: 2;
+    filter: drop-shadow(0 1px 2px #0005);
+  }
+  #overlay .handles [data-edge]:hover rect,
+  #overlay .handles [data-insert]:hover .insert-icon circle {
+    fill: currentColor;
+    stroke: white;
+  }
+  #overlay .handles [data-insert]:hover path {
+    stroke: white;
+  }
 }
 #overlay :is(.bridge, [data-insert]) {
   visibility: hidden;
@@ -405,63 +421,9 @@ output {
     order: 3;
     position: relative;
   }
-  #editor[data-sheet="slides"] #film {
-    display: flex;
-    max-height: 35dvh;
-  }
-  #editor[data-sheet="slides"] #film,
-  #editor:not([data-sheet]) .actions {
-    border-radius: 20px 20px 0 0;
-    padding-top: 22px;
-    box-shadow: 0 -1px 0 #0001;
-  }
-  #editor[data-sheet="slides"] #film:before,
-  #editor:not([data-sheet]) .actions:before {
-    content: "";
-    position: absolute;
-    top: 10px;
-    left: 50%;
-    translate: -50%;
-    width: 38px;
-    height: 4px;
-    background: #8887;
-    border-radius: 10px;
-  }
   #editor .actions {
     order: 4;
-    padding: 9px 10px max(12px, env(safe-area-inset-bottom));
     margin: 0;
-  }
-  #editor[data-tool="preview"] .actions {
-    display: grid;
-    grid-template-columns: 1fr auto 1.65fr;
-  }
-  .actions #style {
-    display: contents;
-  }
-  .actions #style label {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-  .actions #format {
-    width: auto;
-    min-height: 44px;
-    font-size: 13px;
-    font-weight: 500;
-  }
-  .actions #custom {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    margin: 0;
-    justify-content: center;
-    gap: 10px;
-  }
-  .actions #custom input {
-    max-width: 140px;
-    font-size: 16px;
   }
   #editor .actions button {
     display: flex;
@@ -476,9 +438,6 @@ output {
   #editor .actions :is(#next, #save) {
     font-size: 13px;
     gap: 4px;
-  }
-  #editor[data-sheet="slides"] #slidesTab {
-    background: var(--active);
   }
   #view {
     padding: 17px;
@@ -525,9 +484,6 @@ output {
     padding-bottom: 4px;
     padding-top: 3px;
   }
-  #editor[data-sheet="slides"] #film {
-    max-height: 42dvh;
-  }
   #view {
     padding: 10px;
   }
@@ -565,9 +521,6 @@ output {
   outline: 2px solid var(--ink);
 }
 @media (max-height: 510px) and (orientation: landscape) {
-  #editor[data-sheet="slides"] #film {
-    max-height: 33dvh;
-  }
   #editor #top {
     padding-block: 3px;
   }
@@ -910,20 +863,6 @@ output {
     filter: blur(0);
   }
 }
-@media (max-width: 759px) and (prefers-reduced-motion: no-preference),
-  (max-height: 510px) and (prefers-reduced-motion: no-preference) {
-  #editor[data-sheet] #film {
-    transition:
-      opacity 140ms ease-out,
-      translate 160ms ease-out;
-  }
-  @starting-style {
-    #editor[data-sheet] #film {
-      opacity: 0;
-      translate: 0 6px;
-    }
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   #editor *,
   #welcome * {
@@ -1193,13 +1132,10 @@ output {
       inset 0 0 0 2px var(--panel-color),
       0 3px 9px #00000012;
   }
-  #overlay [data-point] circle:first-child {
+  #overlay :is([data-point], .close-outline) circle:first-child {
     transition:
       r 120ms ease-out,
       fill 120ms ease-out;
-  }
-  #overlay [data-point]:hover circle:first-child {
-    r: 6px;
   }
   #zoomReadout {
     transition:

@@ -2,6 +2,12 @@
 
 Turn a scanned comic page into individual PNG slides for Instagram. Panel detection, editing and export all run locally in the browser.
 
+## Install and use offline
+
+Open the app once over HTTPS or localhost. Use Add to Home Screen in Safari on iPhone or Install app in a supported browser. After the first successful cache setup, importing a page, trying the sample, detecting panels, editing and exporting work offline. The walkthrough video streams online.
+
+The service worker caches only bundled resources within the app folder. Comics and edits stay in memory, so export before closing or reloading. When releasing changes to cached files, update the revision and any changed asset URLs in `public/sw.js`.
+
 ## Run locally
 
 Requires Python 3.
@@ -25,15 +31,15 @@ Canvas zoom only changes the view. In Preview, scrolling vertically or pinching 
 
 ## Panels
 
-The editor detects panels automatically when you import a page. Use Draw or Polygon to add missing panels and Select to correct their outlines.
+The editor detects panels automatically when you import a page. Use Rectangle or Polygon to add missing panels and Select to correct their outlines.
 
 - **Select** a panel to move it. Press Backspace or Delete to remove the selected panel. Drag a corner or edge to resize. Hold Shift to maintain proportions or Option/Alt to resize around the center. Control or Command temporarily disables snapping.
 - **Shift-click** a second panel on the canvas or in the panel list, then choose **Merge**. The new outline encloses both panels and the space between them, at the earlier position in reading order. Undo restores both originals.
 - Drag a side handle to resize. Drag the **+** to add and position a point in one gesture, or click it to insert a point on the outline. One undo reverses the entire gesture. At a resize handle the **+** moves inward so you can still drag the handle. On touchscreens the buttons stay at the midpoints. Drag a point to reshape the outline and see the crop update in the sidebar. Double-tap a polygon point to remove it, or select a point and press Backspace or Delete. A panel needs at least three points.
-- **Draw** adds rectangles until you switch tools. **Polygon** places a corner per click. Finish with Enter, the first point, or Finish. Backspace removes the last point.
+- **Rectangle** adds a panel by dragging between opposite corners. **Polygon** places a corner per click. Finish with Enter, the first point, or Finish. Backspace removes the last point. Both tools return to Select with the new panel selected.
 - Hover over a thumbnail to isolate its outline. Drag thumbnails to reorder, or focus one and press Alt/Option + ↑ or ↓. On phones, open the panel list from the bottom sheet and drag the dotted grip.
 
-Hold H to see the original. Use D for Draw, S for Select, P for Polygon, Escape to return to Select, V to toggle Preview, arrow keys for slide selection, and Command or Control Z for undo. Add Shift for redo.
+Hold H to see the original. Use D for Rectangle, S for Select, P for Polygon, Escape to return to Select, V to toggle Preview, arrow keys for slide selection, and Command or Control Z for undo. Add Shift for redo.
 
 ## Preview and export
 

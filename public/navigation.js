@@ -16,7 +16,16 @@ export function canvasNavigation(
     pinch,
     gesture;
   const touches = new Map();
-  function position(w = width, h = height) {
+  let baseWidth;
+  function position(w = width, h = height, compact = false) {
+    // When the drawer changes the fit scale, preserve the point at the
+    // center of the viewport. Pinch gestures already supply their own pivot.
+    if (compact && baseWidth) {
+      const ratio = w / zoom / baseWidth;
+      dx *= ratio;
+      dy *= ratio;
+    }
+    baseWidth = w / zoom;
     width = w;
     height = h;
     // Keep a sliver of paper within reach when panning past a page edge.
@@ -26,7 +35,30 @@ export function canvasNavigation(
     dy = clamp(dy, -maxY, maxY);
     page.style.transform = "translate(" + dx + "px," + dy + "px)";
   }
+  let motion;
+  function stop() {
+    cancelAnimationFrame(motion);
+  }
+  function fit() {
+    stop();
+    const start = performance.now(),
+      z0 = zoom,
+      x0 = dx,
+      y0 = dy;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function tick(now) {
+      const progress = reduced ? 1 : clamp((now - start) / 310);
+      const f = 1 - (1 - progress) ** 3;
+      zoom = z0 + (1 - z0) * f;
+      dx = x0 * (1 - f);
+      dy = y0 * (1 - f);
+      resize();
+      if (progress < 1) motion = requestAnimationFrame(tick);
+    }
+    tick(start);
+  }
   function reset() {
+    stop();
     zoom = 1;
     dx = dy = 0;
     view.classList.remove("hand", "magnify");
@@ -232,6 +264,8 @@ export function canvasNavigation(
       return zoom;
     },
     position,
+    fit,
+    stop,
     reset,
   };
 }

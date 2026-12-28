@@ -1,3 +1,4 @@
+import { mobileDock, mobileSort } from "./mobile.js";
 import { detect as detectPanels } from "./detector.js";
 import { createCarousel, snapSlide } from "./carousel.js";
 import { isBox, resizeBox, features } from "./editing.js";
@@ -9,9 +10,10 @@ import {
   valid,
   mergeOutline,
 } from "./geometry.js";
-import { canvasNavigation } from "./navigation.js";
+import { canvasNavigation } from "./navigation.js?v=3";
 import { transitionPanel, resetTransition } from "./transition.js";
-import { shareSlides } from "./share.js";
+import { shareSlides } from "./share.js?v=2";
+import { exportStatus } from "./export-status.js";
 import { render, renderExport, framedSlide } from "./render.js?v=3";
 import { downloadZip } from "./client-zip.js";
 const $ = (id) => document.getElementById(id);
@@ -105,31 +107,13 @@ let second = null,
   selectedPoint = null,
   hover = -1,
   inspecting = -1;
-function sheet(name) {
-  if (name && mobile.matches) editor.dataset.sheet = name;
-  else delete editor.dataset.sheet;
-  $("slidesTab").setAttribute(
-    "aria-expanded",
-    editor.dataset.sheet === "slides",
-  );
-  if (!editor.hidden) actions();
-  if (name === "slides")
-    requestAnimationFrame(() =>
-      $("thumbs").children[state.index]?.scrollIntoView({ block: "nearest" }),
-    );
-}
-// Keep a single set of ratio controls across rotation and viewport changes.
-function placeFormatControls() {
-  if (mobile.matches) $("slidesTab").after($("style"));
-  else $("sectionTitle").after($("style"));
-}
-placeFormatControls();
-mobile.onchange = () => {
-  placeFormatControls();
-  sheet(null);
-  resize();
-};
-$("slidesTab").onclick = () => sheet(editor.dataset.sheet ? null : "slides");
+const sheet = mobileDock(
+  mobile,
+  () => state.index,
+  () => {
+    if (!editor.hidden) actions();
+  },
+);
 function cancelDetection() {
   clearTimeout(findingTimer);
   if (worker) {
@@ -249,6 +233,7 @@ function revealPanels() {
   }
 }
 function closePage() {
+  navigation.stop();
   cancelAnimationFrame(paintFrame);
   paintFrame = null;
   stopPanelReveal();
@@ -297,7 +282,7 @@ function revealEditor(origin) {
     });
   entrance.onfinish = entrance.oncancel = () => input.abort();
   const controls = mobile.matches
-    ? [$("top"), editor.querySelector(".actions")]
+    ? [$("top"), $("film"), editor.querySelector(".actions")]
     : [editor.querySelector("header")];
   for (const el of controls)
     el.animate(
@@ -347,6 +332,7 @@ async function load(file) {
     editor.hidden = false;
     navigation.reset();
     setTool("select");
+    if (mobile.matches && innerHeight > 600) sheet("slides", false);
     detect();
     if (origin) revealEditor(origin);
   } catch (err) {
@@ -366,14 +352,17 @@ $("tryExample").onclick = async (event) => {
   button.textContent = "Loading…";
   exampleRequest = new AbortController();
   try {
-    const response = await fetch("./example.png", { signal: exampleRequest.signal });
+    const response = await fetch("./example.png", {
+      signal: exampleRequest.signal,
+    });
     if (!response.ok) throw new Error(response.statusText);
     const blob = await response.blob();
     if (exampleRequest.signal.aborted) return;
     exampleRequest = null;
     await load(new File([blob], "example.png", { type: "image/png" }));
   } catch (error) {
-    if (error.name !== "AbortError") notice("Couldn’t load the sample comic. Please try again.");
+    if (error.name !== "AbortError")
+      notice("Couldn’t load the sample comic. Please try again.");
   } finally {
     exampleRequest = null;
     button.textContent = "Try it out";
@@ -401,7 +390,7 @@ window.onpaste = (e) => load(e.clipboardData.files[0]);
 
 const hints = {
   select: "",
-  draw: "Drag to draw panels. Choose Select when done.",
+  draw: "Drag to draw a rectangular panel.",
   polygon: "Tap corners, then the first point to close.",
   preview: "",
 };
@@ -429,7 +418,9 @@ function setTool(t, update = true) {
   guides = [];
   second = null;
   hasSelection = !!current() && (hasSelection || t !== "select");
-  sheet(null);
+  if (mobile.matches && (t === "polygon" || t === "draw")) hasSelection = false;
+  if (switching || t !== "select" || !mobile.matches) sheet(null, false);
+  if (!switching && mobile.matches && t !== "select") navigation.reset();
   if (update) refresh();
   if (reveal) reveal();
 }
@@ -459,7 +450,7 @@ const carousel = createCarousel({
     rows[state.index].firstElementChild.setAttribute("aria-pressed", "false");
     choose(next);
     rows[next].firstElementChild.setAttribute("aria-pressed", "true");
-    rows[next].scrollIntoView({ block: "nearest" });
+    rows[next].scrollIntoView({ block: "nearest", inline: "nearest" });
     carousel.update(true, next, state.panels.length);
   },
   key: (i) => JSON.stringify([state.panels[i], state.width, state.height]),
@@ -522,7 +513,7 @@ function select(i, extend = false) {
   if (!state.panels[i]) return;
   if (!preview && tool !== "select") setTool("select", false);
   choose(i, extend);
-  sheet(null);
+  if (editor.dataset.sheet === "grid") sheet("slides", false);
   refresh();
 }
 function highlight(i) {
@@ -551,7 +542,12 @@ const filmstrip = $("thumbs");
 // Keep the last thumbnail active while crossing the gap between rows.
 filmstrip.onpointerleave = () => inspectPanel(-1);
 let sorting;
+mobileSort(filmstrip, mobile, reorder, () => {
+  closeMenu();
+  inspectPanel(-1);
+});
 filmstrip.onpointerdown = (e) => {
+  if (mobile.matches) return;
   const button = e.target.closest("button[data-index]");
   if (
     !button ||
@@ -693,7 +689,7 @@ filmstrip.onpointercancel =
 window.addEventListener("blur", endSort);
 window.addEventListener("resize", endSort);
 const menu = $("slideMenu");
-let menuTrigger, menuAnchorTop;
+let menuTrigger, menuAnchorTop, menuAnchorLeft;
 function closeMenu(restoreFocus = false) {
   if (!menuTrigger) return;
   menu.hidden = true;
@@ -712,6 +708,7 @@ function toggleMenu(trigger, index) {
       refresh();
     }
     setTool("select");
+    if (mobile.matches) return;
     $("thumbs").children[index].firstElementChild.focus({
       preventScroll: true,
     });
@@ -727,6 +724,7 @@ function toggleMenu(trigger, index) {
   menu.hidden = false;
   const box = trigger.getBoundingClientRect();
   menuAnchorTop = box.top;
+  menuAnchorLeft = box.left;
   const top =
     box.bottom + 3 + menu.offsetHeight <= innerHeight - 6
       ? box.bottom + 3
@@ -763,7 +761,9 @@ document.addEventListener(
   () => {
     if (
       menuTrigger &&
-      menuTrigger.getBoundingClientRect().top !== menuAnchorTop
+      (menuTrigger.getBoundingClientRect().top !== menuAnchorTop ||
+        (mobile.matches &&
+          menuTrigger.getBoundingClientRect().left !== menuAnchorLeft))
     )
       closeMenu();
   },
@@ -902,7 +902,8 @@ function thumbnails() {
       if (e.pointerType === "mouse" && !e.buttons) inspectPanel(i);
     };
     b.onclick = (e) => {
-      if (preview && editor.dataset.sheet === "slides") {
+      if (preview && editor.dataset.sheet) {
+        if (editor.dataset.sheet === "grid") sheet("slides");
         choose(i);
         refresh();
       } else select(i, e.shiftKey);
@@ -918,7 +919,10 @@ function thumbnails() {
     };
   });
   list.scrollTop = scroll;
-  list.children[state.index]?.scrollIntoView({ block: "nearest" });
+  list.children[state.index]?.scrollIntoView({
+    block: "nearest",
+    inline: "nearest",
+  });
 }
 function refresh() {
   $("zoomReadout").hidden = true;
@@ -978,7 +982,7 @@ function resize(viewportOnly = false) {
     ) * navigation.zoom;
   page.style.width = w + "px";
   page.style.height = w / ratio + "px";
-  navigation.position(w, w / ratio);
+  navigation.position(w, w / ratio, mobile.matches && !preview);
   $("slides").hidden = !preview;
   svg.style.display = preview ? "none" : "";
   image.hidden = preview;
@@ -1008,14 +1012,15 @@ function actions() {
     editor.hidden ||
     !current() ||
     inspecting >= 0 ||
-    !!editor.dataset.sheet ||
+    (!mobile.matches && !!editor.dataset.sheet) ||
     preview ||
     tool !== "select" ||
     !hasSelection ||
-    !!drag;
+    (!!drag && !mobile.matches);
   if (context.hidden) return;
   $("merge").hidden = second === null;
   $("remove").hidden = second !== null;
+  if (mobile.matches) return;
   const [l, t, r, b] = bounds(
     second === null
       ? current().points
@@ -1244,14 +1249,10 @@ function paint() {
     const attrs = `points="${v.join(" ")}" fill="none"`;
     html += `<${shape} ${attrs} stroke="#111" stroke-width="3"/>
       <${shape} ${attrs} stroke="white" stroke-dasharray="5 4"/>`;
-    for (const p of v) html += dot(p, "");
-  }
-  for (const [k, n] of guides) {
-    const a = k ? [0, n * H] : [n * W, 0],
-      b = k ? [W, n * H] : [n * W, H];
-    html +=
-      line(a, b, 'pointer-events="none"', "white", 2) +
-      line(a, b, 'pointer-events="none" stroke-dasharray="4 3"', "#111", 1);
+    const canClose = tool === "polygon" && v.length >= 3;
+    for (const [i, p] of v.entries()) {
+      html += dot(p, canClose && i === 0 ? 'class="close-outline"' : "");
+    }
   }
   svg.innerHTML = `<g class="outlines">${html}</g>`;
   if (inspecting >= 0) updateSpotlight();
@@ -1263,28 +1264,6 @@ function coords(e) {
     clamp((e.clientY - b.top) / b.height),
   ];
 }
-let swipe;
-editor.addEventListener(
-  "touchstart",
-  (e) => {
-    const touch = e.touches[0],
-      box = e.target.closest("#film,.actions")?.getBoundingClientRect();
-    swipe =
-      mobile.matches &&
-      box &&
-      !e.target.closest(".grip") &&
-      touch.clientY - box.top < 24
-        ? touch.clientY
-        : null;
-  },
-  { passive: true },
-);
-editor.addEventListener("touchend", (e) => {
-  if (swipe == null) return;
-  const dy = e.changedTouches[0].clientY - swipe;
-  if (Math.abs(dy) > 36) sheet(dy > 0 ? null : "slides");
-  swipe = null;
-});
 function snap(n, k, e, { skip = [], anchor, sign = 1 } = {}) {
   if (e.ctrlKey || e.metaKey || !sourceFeatures) return n;
   const { gaps, edges } = sourceFeatures[k],
@@ -1303,9 +1282,7 @@ function snap(n, k, e, { skip = [], anchor, sign = 1 } = {}) {
       distance = Math.abs(n - value);
       best = value;
     }
-  if (best == null) return n;
-  guides.push([k, best]);
-  return best;
+  return best ?? n;
 }
 function moveBox(box, dx, dy, e, skip) {
   const delta = [dx, dy].map((d, k) => {
@@ -1356,8 +1333,8 @@ function add(p) {
     return;
   }
   checkpoint();
-  state.index = state.panels.push(panel(p)) - 1;
-  setTool(tool);
+  choose(state.panels.push(panel(p)) - 1);
+  setTool("select");
 }
 $("finish").onclick = () => add(points);
 $("backPoint").onclick = () => {
@@ -1389,22 +1366,70 @@ function deletePoint() {
 function deletePanel() {
   if (!current() || !hasSelection || second !== null) return;
   checkpoint();
+  if (mobile.matches) {
+    navigation.reset();
+    hasSelection = false;
+  }
   state.panels.splice(state.index, 1);
   state.index = clamp(state.index, 0, Math.max(0, state.panels.length - 1));
   setTool("select");
 }
 $("remove").onclick = deletePanel;
-let lastTap, pendingTouch;
+let lastTap, pendingTouch, holdEdge, backgroundTap;
+view.addEventListener(
+  "pointerdown",
+  (e) => {
+    if (!mobile.matches || preview) return;
+    navigation.stop();
+    if (
+      !e.isPrimary ||
+      tool !== "select" ||
+      e.target.closest("[data-index],[data-edge],[data-point]")
+    ) {
+      backgroundTap = null;
+      return;
+    }
+    if (
+      backgroundTap &&
+      e.timeStamp - backgroundTap.timeStamp < 340 &&
+      Math.hypot(
+        e.clientX - backgroundTap.clientX,
+        e.clientY - backgroundTap.clientY,
+      ) < 30
+    ) {
+      clearSelection();
+      navigation.fit();
+      backgroundTap = null;
+    } else backgroundTap = e;
+  },
+  true,
+);
+page.addEventListener("contextmenu", (e) => {
+  if (mobile.matches) e.preventDefault();
+});
 page.onpointerdown = (e) => {
   if (e.button !== 0 || drag || !e.isPrimary) return;
   e.preventDefault();
   page.focus({ preventScroll: true });
   page.setPointerCapture(e.pointerId);
   // A second finger can turn a tap into a pinch, including on + and polygon vertices.
-  if (e.pointerType === "touch") pendingTouch = e;
-  else beginEdit(e);
+  if (e.pointerType === "touch") {
+    pendingTouch = e;
+    if (
+      mobile.matches &&
+      tool === "select" &&
+      e.target.closest("[data-edge]")
+    ) {
+      clearTimeout(holdEdge);
+      holdEdge = setTimeout(() => {
+        if (pendingTouch !== e) return;
+        pendingTouch = null;
+        beginEdit(e, true);
+      }, 360);
+    }
+  } else beginEdit(e);
 };
-function beginEdit(e) {
+function beginEdit(e, held = false) {
   cancelDetection();
   guides = [];
   const a = coords(e),
@@ -1435,13 +1460,27 @@ function beginEdit(e) {
       e.target.closest("[data-edge]").querySelector(".insert-position.inline")
     )
       insert = edge;
+    if (held) insert = edge;
     if (insert != null) {
       const v = current().points,
         i = +insert,
         next = v[(i + 1) % v.length];
-      const fraction = Number(
-        e.target.closest("[data-edge]").dataset.fraction ?? 0.5,
-      );
+      const edgeGroup = e.target.closest("[data-edge]");
+      let fraction = Number(edgeGroup.dataset.fraction ?? 0.5);
+      if (held) {
+        const line = edgeGroup.firstElementChild;
+        const start = line.getPointAtLength(0),
+          end = line.getPointAtLength(line.getTotalLength());
+        const dx = end.x - start.x,
+          dy = end.y - start.y;
+        fraction = clamp(
+          ((a[0] * page.clientWidth - start.x) * dx +
+            (a[1] * page.clientHeight - start.y) * dy) /
+            (dx * dx + dy * dy),
+          0.04,
+          0.96,
+        );
+      }
       // Keep the original outline for cancel and a single undo on release.
       selectedPoint = i + 1;
       lastTap = null;
@@ -1457,6 +1496,7 @@ function beginEdit(e) {
         0,
         v[i].map((n, k) => n + (next[k] - n) * fraction),
       );
+      if (held) loupe(e, a);
       paint();
       return;
     }
@@ -1543,7 +1583,6 @@ page.onpointermove = (e) => {
     );
     points = rect(...bounds([a, end]));
     if (e.shiftKey) {
-      guides = [];
       const ratio = page.clientWidth / page.clientHeight;
       const side = Math.min(
         Math.max(Math.abs(dx), Math.abs(dy) / ratio),
@@ -1598,11 +1637,6 @@ page.onpointermove = (e) => {
             }),
       );
       const next = resizeBox(box, handle, pos, e);
-      guides = guides.filter(
-        ([k, n]) =>
-          Math.abs(next[k] - n) < 0.00001 ||
-          Math.abs(next[k + 2] - n) < 0.00001,
-      );
       if (valid(rect(...next))) {
         current().points = rect(...next);
       }
@@ -1676,6 +1710,21 @@ page.onpointerup = (e) => {
   }
   points = [];
   refresh();
+  if (
+    mobile.matches &&
+    tool === "select" &&
+    !moved &&
+    !inserting &&
+    point == null &&
+    edge == null &&
+    hasSelection &&
+    current() &&
+    second === null &&
+    editor.dataset.sheet === "grid"
+  ) {
+    sheet("slides", false);
+    resize(true);
+  }
 };
 window.onkeyup = (e) => {
   if (e.key.toLowerCase() === "h") editor.classList.remove("clean");
@@ -1770,19 +1819,29 @@ function filename(i) {
 async function save(index = null) {
   if (!current() || editor.inert || loading) return;
   editor.inert = true;
+  const all = index === null && state.panels.length > 1;
+  const target = index ?? state.index;
+  const total = all ? state.panels.length : 1;
+  const status = mobile.matches ? exportStatus(total) : null;
+  let outcome = "error";
   const canvas = document.createElement("canvas");
   async function blob(i) {
-    notice("Saving slide " + (i + 1) + " of " + state.panels.length + "…", 0);
+    status?.start(
+      filmstrip.children[i].querySelector("canvas"),
+      all ? i + 1 : 1,
+    );
+    if (!status)
+      notice("Saving slide " + (i + 1) + " of " + state.panels.length + "…", 0);
     await renderExport(canvas, image, slidePanel(state.panels[i]), state);
-    return new Promise((resolve, reject) =>
+    const png = await new Promise((resolve, reject) =>
       canvas.toBlob(
         (b) => (b ? resolve(b) : reject(Error("Encoding failed"))),
         "image/png",
       ),
     );
+    status?.encoded(all ? i + 1 : 1);
+    return png;
   }
-  const all = index === null && state.panels.length > 1;
-  const target = index ?? state.index;
   async function* files() {
     const start = all ? 0 : target;
     const end = all ? state.panels.length : target + 1;
@@ -1803,7 +1862,11 @@ async function save(index = null) {
       for await (const file of files()) slides.push(file);
       canvas.width = canvas.height = 0;
       notice("");
-      if (await shareSlides(slides)) return;
+      const result = await shareSlides(slides);
+      if (result !== "unsupported") {
+        outcome = result;
+        return;
+      }
       // Reuse the encoded files if this browser rejects the type or batch size.
       data = all ? await downloadZip(slides).blob() : slides[0];
     } else {
@@ -1816,18 +1879,28 @@ async function save(index = null) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    notice(
-      useSheet
-        ? all
-          ? "Sharing unavailable. Downloading a ZIP instead."
-          : "Sharing unavailable. Downloading the image instead."
-        : "",
-    );
+    outcome = useSheet ? "fallback" : "download";
+    if (!status)
+      notice(
+        useSheet
+          ? all
+            ? "Sharing unavailable. Downloading a ZIP instead."
+            : "Sharing unavailable. Downloading the image instead."
+          : "",
+      );
   } catch (err) {
     console.error(err);
-    notice("Export failed. Try a smaller output size.");
+    if (!status) notice("Export failed. Try a smaller output size.");
   } finally {
+    canvas.width = canvas.height = 0;
     editor.inert = false;
+    status?.finish(outcome);
   }
 }
 $("save").onclick = () => save();
+
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("./sw.js").catch((error) => {
+    console.warn("Offline setup unavailable", error);
+  });
+}

@@ -1,0 +1,294 @@
+/* Loaded only at the editor's compact breakpoint. */
+#editor #top {
+  padding: max(5px, env(safe-area-inset-top)) 12px 4px;
+}
+#editor #top button {
+  min-height: 44px;
+  min-width: 44px;
+}
+#editor:not([data-tool="preview"]) #view {
+  padding: 20px 16px;
+}
+#editor[data-tool] #film,
+#editor[data-tool] .actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--paper);
+  width: 100%;
+  gap: 0;
+  max-height: none;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+  transition: none;
+  opacity: 1;
+  translate: none;
+}
+#editor[data-tool] #film {
+  border-radius: 22px 22px 0 0;
+  overflow: hidden;
+  box-shadow:
+    0 -1px 0 #0001,
+    0 -6px 24px #00000005;
+}
+#sheetHeader {
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+#sheetHeader:after {
+  content: "";
+  width: 38px;
+  height: 5px;
+  border-radius: 6px;
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  background: var(--muted);
+  opacity: 0.35;
+  pointer-events: none;
+}
+#editor #slidesTab {
+  display: flex;
+  min-height: 44px;
+  padding: 0 9px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: auto;
+  background: transparent;
+}
+#sheetHeader #style {
+  display: contents;
+}
+#sheetHeader #style label {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+}
+#sheetHeader #format {
+  width: auto;
+  max-width: 30%;
+  font-size: 14px;
+  min-height: 36px;
+  padding-block: 0;
+}
+#sheetHeader #custom {
+  order: 4;
+  flex-basis: 100%;
+  justify-content: center;
+  margin: 4px 0;
+}
+#sheetHeader #custom input {
+  width: 100px;
+  font-size: 16px;
+}
+#editor #thumbs {
+  height: var(--tray, 0px);
+  padding: 0 12px;
+  gap: 8px;
+  flex-direction: row;
+  overflow: auto hidden;
+  align-items: flex-start;
+  scroll-padding: 12px;
+  overflow-anchor: none;
+}
+#editor #thumbs .thumbRow {
+  flex: 0 0 clamp(72px, 21vw, 108px);
+  min-width: 0;
+  margin: 4px 0 8px;
+}
+#editor #thumbs button[data-index] {
+  height: min(102px, calc(19dvh - 12px));
+  padding: 4px;
+}
+#editor #thumbs .grip {
+  display: none;
+}
+#editor #thumbs button[data-index] span {
+  top: 5px;
+  left: 5px;
+  width: 17px;
+  height: 17px;
+  font-size: 11px;
+  line-height: 17px;
+}
+#editor #thumbs .more {
+  top: 0;
+  right: 0;
+}
+#editor[data-sheet="grid"] #thumbs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  overflow: hidden auto;
+  row-gap: 0;
+}
+#editor[data-sheet="grid"] #thumbs button[data-index] {
+  height: clamp(92px, calc(16dvh - 13px), 140px);
+}
+#editor[data-tool] .actions {
+  padding: 4px 12px max(10px, env(safe-area-inset-bottom));
+  gap: 8px;
+}
+#editor .actions :is(#next, #save) {
+  min-height: 48px;
+  font-size: 15px;
+  border-radius: 14px;
+}
+#toolRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+#editor[data-tool="preview"] #toolRow {
+  display: none;
+}
+#editor #toolRow :is(#canvasTools, #context, #pathTools) {
+  position: static;
+  translate: none;
+  max-width: none;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--soft);
+  overflow: hidden;
+}
+#editor #toolRow #canvasTools,
+#editor #toolRow #pathTools {
+  flex: 1;
+}
+#toolRow:has(#pathTools:not([hidden])) #canvasTools {
+  display: none;
+}
+#editor #drawing {
+  width: 100%;
+  padding: 3px;
+  gap: 2px;
+}
+#editor #toolRow button {
+  flex: 1;
+  flex-direction: row;
+  min-height: 44px;
+  font-size: 13px;
+  padding: 0 4px;
+  gap: 5px;
+}
+#editor #drawing button[aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: 0 1px 4px #0001;
+}
+#editor #toolRow #remove {
+  min-width: 46px;
+  color: #e34342;
+}
+#editor #toolRow #merge {
+  padding: 0 8px;
+}
+#editor #toolRow #finish {
+  color: #1582ff;
+}
+#editor #overlay .insert-position {
+  display: none;
+}
+#editor #overlay [data-point] circle:last-child {
+  r: 17px;
+}
+#editor #overlay [data-edge] > line {
+  stroke-width: 24px;
+}
+#editor #film #thumbs {
+  position: relative;
+}
+#editor #thumbs .thumbRow {
+  touch-action: manipulation;
+}
+#editor #thumbs .more {
+  padding: 0;
+}
+#editor #toolRow #canvasTools.leaving {
+  display: none !important;
+}
+#editor #view {
+  -webkit-touch-callout: none;
+}
+#editor #toolRow #pathTools {
+  padding: 3px;
+}
+#editor #toolRow #pathTools button {
+  min-width: 0;
+}
+#editor #toolRow #finish {
+  background: var(--paper);
+}
+#editor #top,
+#editor[data-tool] .actions {
+  padding-inline: max(12px, env(safe-area-inset-left))
+    max(12px, env(safe-area-inset-right));
+}
+#editor[data-tool] #film {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+#editor #thumbs button[data-index] {
+  touch-action: manipulation;
+}
+@media (max-width: 350px) {
+  #editor #sheetHeader:after {
+    width: 26px;
+    left: 46%;
+  }
+  #editor #sheetHeader #format {
+    padding-left: 8px;
+    padding-right: 24px;
+  }
+  #editor #toolRow button {
+    font-size: 12px;
+    gap: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #loupe:not([hidden]) {
+    animation: lens-in 145ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes lens-in {
+    from {
+      opacity: 0;
+      scale: 0.85;
+    }
+  }
+  #editor #film:not([data-moving]) #thumbs {
+    transition: height 290ms cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+}
+@media (max-height: 510px) and (min-width: 550px) {
+  #editor[data-tool] .actions {
+    flex-direction: row;
+    padding-block: 3px;
+  }
+  #toolRow {
+    flex: 1.55;
+  }
+  #editor #top {
+    padding-block: 0;
+  }
+  #editor[data-tool] .actions {
+    padding-bottom: max(3px, env(safe-area-inset-bottom));
+  }
+  #editor #thumbs .thumbRow {
+    flex-basis: 76px;
+  }
+  #editor[data-sheet="grid"] #thumbs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

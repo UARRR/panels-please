@@ -6,13 +6,21 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <meta name="apple-mobile-web-app-title" content="Panels, Please!" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#161719" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="export-status.css" />
     <title>Turn your comic into an Instagram carousel</title>
     <link rel="stylesheet" href="wash.css" />
     <link rel="stylesheet" href="headlines.css" />
-    <link rel="stylesheet" href="editor.css" />
+    <link rel="stylesheet" href="editor.css?v=3" />
+    <link rel="stylesheet" href="mobile.css" media="(max-width:759px),(max-height:510px)" />
     <link rel="stylesheet" href="guide.css?v=2" />
-    <script type="module" src="guide.js?v=2"></script>
-    <script type="module" src="app.js?v=3"></script>
+    <script type="module" src="guide.js?v=3"></script>
+    <script type="module" src="app.js?v=8"></script>
   </head>
   <body>
     <input
@@ -346,7 +354,7 @@
         <nav id="canvasTools" aria-label="Editing tools">
           <div id="drawing">
             <button data-tool="select">Select</button
-            ><button data-tool="draw">Draw</button
+            ><button data-tool="draw">Rectangle</button
             ><button data-tool="polygon">Polygon</button>
           </div>
         </nav>
@@ -362,6 +370,13 @@
       </section>
     </main>
 
+    <div id="exportStatus" role="status" aria-atomic="true" hidden>
+      <div>
+        <div class="exportStack" aria-hidden="true"></div>
+        <strong></strong><span></span>
+        <progress aria-label="Slides exported"></progress>
+      </div>
+    </div>
     <div id="notice" role="status" hidden></div>
   </body>
 </html>

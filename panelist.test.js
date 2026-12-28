@@ -544,7 +544,7 @@ test("share slides as separate images in reading order", async () => {
       shared = data.files;
     },
   };
-  assert.equal(await shareSlides(files, device), true);
+  assert.equal(await shareSlides(files, device), "shared");
   assert.deepEqual(shared, files);
 });
 
@@ -555,11 +555,11 @@ test("canceling the share sheet never starts a download", async () => {
       throw new DOMException("Canceled", "AbortError");
     },
   };
-  assert.equal(await shareSlides([], device), true);
+  assert.equal(await shareSlides([], device), "cancelled");
 });
 
 test("unsupported or blocked shares fall back to download", async () => {
-  assert.equal(await shareSlides([], { canShare: () => false }), false);
+  assert.equal(await shareSlides([], { canShare: () => false }), "unsupported");
   assert.equal(
     await shareSlides([], {
       canShare: () => true,
@@ -567,7 +567,7 @@ test("unsupported or blocked shares fall back to download", async () => {
         throw new DOMException("Blocked", "NotAllowedError");
       },
     }),
-    false,
+    "unsupported",
   );
 });
 

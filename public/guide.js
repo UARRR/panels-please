@@ -110,3 +110,11 @@ const observer = new IntersectionObserver(entries => {
 drawings.forEach(svg => observer.observe(svg));
 document.addEventListener("visibilitychange", updatePlayback);
 reduced.addEventListener("change", updatePlayback);
+
+// The walkthrough is streamed on demand. All four illustrated steps work offline.
+function syncDemo() {
+  demo.closest(".walkthrough").hidden = !navigator.onLine;
+}
+window.addEventListener("online", syncDemo);
+window.addEventListener("offline", syncDemo);
+syncDemo();
