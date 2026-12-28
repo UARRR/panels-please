@@ -1,7 +1,7 @@
-import { mobileDock, mobileSort } from "./mobile.js";
+import { mobileDock, mobileSort } from "./mobile.js?v=2";
 import { detect as detectPanels } from "./detector.js";
-import { createCarousel, snapSlide } from "./carousel.js";
-import { isBox, resizeBox, features } from "./editing.js";
+import { createCarousel, snapSlide } from "./carousel.js?v=2";
+import { isBox, resizeBox, features } from "./editing.js?v=2";
 import {
   bounds,
   clamp,
@@ -10,14 +10,14 @@ import {
   valid,
   mergeOutline,
 } from "./geometry.js";
-import { canvasNavigation } from "./navigation.js?v=3";
+import { canvasNavigation } from "./navigation.js?v=4";
 import {
   transitionPanel,
   resetTransition,
   changeFormat,
   paintOutlines,
   removeWithMotion,
-} from "./transition.js";
+} from "./transition.js?v=2";
 import { shareSlides } from "./share.js?v=2";
 import { exportStatus } from "./export-status.js";
 import { render, renderExport, framedSlide } from "./render.js?v=3";
