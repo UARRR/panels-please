@@ -15,20 +15,21 @@
     <link rel="stylesheet" href="export-status.css" />
     <link rel="stylesheet" href="canvas-guide.css" />
     <script type="module" src="canvas-guide.js"></script>
-    <title>Turn your comic into an Instagram carousel</title>
+    <title>Panels, Please! · Turn your comic into an Instagram carousel</title>
+    <link rel="icon" type="image/svg+xml" href="./mascot.svg">
     <link rel="stylesheet" href="wash.css" />
     <link rel="stylesheet" href="headlines.css" />
-    <link rel="stylesheet" href="editor.css?v=4" />
+    <link rel="stylesheet" href="editor.css?v=5" />
     <link rel="stylesheet" href="mobile.css?v=2" media="(max-width:759px),(max-height:510px)" />
     <link rel="stylesheet" href="guide.css?v=5" />
     <script type="module" src="guide.js?v=3"></script>
-    <script type="module" src="app.js?v=9"></script>
+    <script type="module" src="app.js?v=10"></script>
   </head>
   <body>
     <input
       type="file"
       id="file"
-      accept="image/png,image/jpeg,image/webp"
+      multiple accept="image/png,image/jpeg,image/webp,.json"
       hidden
     />
     <div id="welcome" role="main" aria-labelledby="pageTitle">
@@ -278,6 +279,7 @@
               <button id="panels" hidden>Panels</button>
             </div>
             <div class="row">
+              <button id="layouts" aria-label="Panel layout" aria-haspopup="dialog"></button>
               <button id="undo" aria-label="Undo"></button
               ><button id="redo" aria-label="Redo"></button>
             </div>
@@ -412,6 +414,14 @@
         <progress aria-label="Slides exported"></progress>
       </div>
     </div>
+    <input id="layoutFile" type="file" accept=".json" hidden />
+    <dialog id="layoutDialog" aria-labelledby="layoutTitle">
+      <h2 id="layoutTitle">Panel layout</h2>
+      <p>Save the outlines, order and framing as JSON. Open the same image to use the layout again.</p>
+      <button id="saveLayout">Save layout</button>
+      <button id="importLayout">Import layout</button>
+      <form method="dialog"><button>Cancel</button></form>
+    </dialog>
     <div id="notice" role="status" hidden></div>
   </body>
 </html>

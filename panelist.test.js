@@ -706,3 +706,40 @@ test("a narrow drawing can enter the middle of a wider scene from above", () => 
   assert.ok(!contains(panels[1], 300, 330));
   for (const x of [70, 490]) assert.ok(contains(panels[1], x, 290));
 });
+
+test("slanted parallel frames keep both sides of a narrow white gutter separate", () => {
+  const page = fixture();
+  for (let y = 80; y < 720; y++) {
+    const x = 290 + Math.floor((y - 80) / 32);
+    for (const [left, right] of [[40, x], [x + 7, 560]]) {
+      if (y < 83 || y >= 717) page.fill(left, y, right - left, 1);
+      else {
+        page.fill(left, y, 3, 1);
+        page.fill(right - 3, y, 3, 1);
+      }
+    }
+  }
+  const panels = detect(page);
+  assert.equal(panels.length, 2);
+  assert.ok(panels.every(valid));
+  for (const y of [92, 400, 710]) {
+    const x = 290 + Math.floor((y - 80) / 32);
+    assert.deepEqual(panels.map(p => contains(p, x - 1, y)), [true, false]);
+    assert.deepEqual(panels.map(p => contains(p, x + 8, y)), [false, true]);
+  }
+});
+
+test("an offset balloon just past the left edge stays with a tall illustration", () => {
+  const page = fixture();
+  page.fill(210, 80, 320, 620);
+  page.fill(80, 380, 150, 100);
+  for (let i = 0; i < 360; i++) {
+    const angle = i * Math.PI / 180;
+    page.fill(Math.round(119 + 55 * Math.cos(angle)), Math.round(300 + 30 * Math.sin(angle)), 3, 3);
+  }
+  page.fill(142, 328, 3, 14);
+  for (let x = 95; x < 145; x += 14) page.fill(x, 295, 6, 12);
+  const panels = detect(page);
+  assert.equal(panels.length, 1);
+  assert.ok(contains(panels[0], 66, 300));
+});

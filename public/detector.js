@@ -1,4 +1,4 @@
-import { bounds, ordered, rect, clamp, valid } from "./geometry.js";
+import { bounds, ordered, rect, clamp, valid, mergeOutline } from "./geometry.js";
 
 // Work on a reduced page. All returned outlines are fractions of the original.
 export function detect({ data, width: w, height: h }, mode = "auto") {
@@ -50,7 +50,8 @@ export function detect({ data, width: w, height: h }, mode = "auto") {
   const framed = mode === "auto" && isolatedFrames(gray, w, h, paper);
   function frameOutlines(frames) {
     const pad = Math.ceil(s * 0.003);
-    return frames.map(({ l, t, r, b }) => {
+    return frames.map(({ l, t, r, b, outline }) => {
+      if (outline) return normal(outline);
       // Share narrow gaps without letting padding pick up a neighboring frame.
       let left = l - pad,
         top = t - pad,
@@ -545,7 +546,7 @@ function isolatedFrames(gray, w, h, paper) {
     )
       continue;
     if (hasBorder([queue.subarray(0, tail)], l, t, width, height, w))
-      frames.push({ l, t, r, b });
+      frames.push({ l, t, r, b, pixels: queue.slice(0, tail) });
   }
   if (frames.length < 2 || frames.length > 100) return;
   // A frame contains speech balloons, lettering and sometimes smaller boxes.
@@ -556,19 +557,28 @@ function isolatedFrames(gray, w, h, paper) {
       ),
   );
   if (outer.length < 2) return;
-  let covered = 0;
+  // Separate ink components can still have overlapping bounding boxes
+  // when a hand-drawn gutter tilts. Count shared rows only once.
+  const covered = new Uint8Array(gray.length);
+  let count = 0, tilted = false;
   for (const p of outer) {
-    if (
-      outer.some(
-        (q) => q !== p && p.l < q.r && p.r > q.l && p.t < q.b && p.b > q.t,
-      )
-    )
-      return;
+    for (const q of outer) {
+      if (p === q) continue;
+      const dx = Math.min(p.r, q.r) - Math.max(p.l, q.l);
+      const dy = Math.min(p.b, q.b) - Math.max(p.t, q.t);
+      if (Math.min(dx, dy) > s * 0.035) return;
+      if (dx > 0 && dy > 0) tilted = true;
+    }
     for (let y = p.t; y < p.b; y++)
-      for (let x = p.l; x < p.r; x++) covered += gray[y * w + x] < threshold;
+      for (let i = y * w + p.l; i < y * w + p.r; i++)
+        if (!covered[i] && gray[i] < threshold) {
+          covered[i] = 1;
+          count++;
+        }
   }
   // Leave mixed framed and unframed pages to the general detector.
-  const complete = covered >= dark * 0.96;
+  const complete = count >= dark * 0.96;
+  if (tilted && !complete) return;
   // Touching frames can form a single component. Defer to line detection
   // when a thin ridge crosses almost the entire interior between two edges.
   function divider(start, end, from, to, step, stride) {
@@ -625,6 +635,27 @@ function isolatedFrames(gray, w, h, paper) {
     }
     if (!split) return;
     framesOut.push({ ...frame, b: split }, { ...frame, t: split });
+  }
+  if (tilted) {
+    if (framesOut.length !== outer.length) return;
+    for (const frame of framesOut) {
+      // Only the two extreme pixels per row can contribute to the hull.
+      const left = new Int32Array(frame.b - frame.t).fill(w);
+      const right = new Int32Array(left.length);
+      for (const i of frame.pixels) {
+        const row = Math.floor(i / w) - frame.t;
+        left[row] = Math.min(left[row], i % w);
+        right[row] = Math.max(right[row], i % w);
+      }
+      const edges = [];
+      for (let i = 0; i < left.length; i++) {
+        const y = frame.t + i;
+        edges.push([left[i] - 1, y - 1], [left[i] - 1, y + 2],
+          [right[i] + 2, y - 1], [right[i] + 2, y + 2]);
+      }
+      frame.outline = mergeOutline(edges, []);
+      if (!valid(frame.outline.map(([x, y]) => [clamp(x / w), clamp(y / h)]))) return;
+    }
   }
   return { frames: framesOut, complete };
 }
@@ -696,7 +727,12 @@ function joinAnnotations(large, small, w, h, mask, queue) {
         p.t < d.t &&
         p.b >= d.t - s * 0.05 &&
         p.b < d.t + dh * 0.35;
-      if (!inside && !caption && !bubble) continue;
+      // A detached balloon next to a head can protrude slightly past
+      // the drawing while sitting entirely within its vertical span.
+      const beside = dh > h * 0.55 && !text && width > height &&
+        overlap > 0.75 && p.t >= d.t && p.b <= d.b &&
+        height < dh * 0.2 && p.count < d.count * 0.05;
+      if (!inside && !caption && !bubble && !beside) continue;
       const score = Math.max(0, d.t - p.b, p.t - d.b) + width * (1 - overlap);
       if (score < best) {
         best = score;
