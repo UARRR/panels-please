@@ -1,66 +1,87 @@
 #welcome {
   --guide-gap: clamp(76px, 10vh, 116px);
   width: min(1120px, calc(100% - 44px));
-  padding: clamp(60px, 12vh, 140px) 0 80px;
+  padding-bottom: 80px;
 }
 /* Match Watercolor Scan's header footprint, including the SVG padding. */
 .panelMark {
   display: block;
   width: 95.2px;
-  margin: 0 auto 28px;
-  fill: currentColor;
-}
-@media (max-height: 500px) {
-  .panelMark { width: 61.6px; margin-bottom: 14px }
-}
-#welcome #pageTitle {
-  max-width: none;
-  font-size: clamp(36px, 5vw, 62px);
-  letter-spacing: -.055em;
-}
-#welcome #importChoices {
-  max-width: 760px;
-  margin: calc(var(--guide-gap) + min(3.63%, 25px)) auto 0;
-  padding: 32px 16px;
-  background: #88888808;
-}
-#importChoices .panelDrop {
-  display: block;
-  width: 42px;
-  margin: 0 auto 18px;
-  overflow: visible;
+  margin: 0 auto 16px;
   pointer-events: none;
-  fill: transparent;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-.panelDrop use:nth-child(1) { --offset: -2px -1px; --wash: #d0e3ef }
-.panelDrop use:nth-child(2) { --offset: 2px -2px; --wash: #f2cdc6 }
-.panelDrop use:nth-child(3) { --offset: 0 2px; --wash: #f4e3b6 }
-body.drag .panelDrop use {
-  fill: var(--wash);
-  stroke: #24202d;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .panelDrop use {
-    transition: translate 260ms cubic-bezier(.2,.8,.25,1.35), fill 180ms, stroke 180ms;
+  :is(.panelMark, .panelDrop) .eyes {
+    transform-origin: 20px 18.5px;
+    animation: panelBlink 20s ease-in-out infinite;
   }
-  #importChoices:is(:hover, :focus-within) .panelDrop use,
-  body.drag .panelDrop use {
-    translate: var(--offset);
-  }
+}
+@keyframes panelBlink {
+  0%, 20%, 20.8%, 55%, 55.8%, 80%, 80.8%, 100% { transform: scaleY(1) }
+  20.4%, 55.4%, 80.4% { transform: scaleY(.2) }
+}
+#welcome .tagline {
+  max-width: 560px;
+  margin: 28px auto 0;
+  color: var(--copy, #373737);
+  font-size: clamp(19px, 3vw, 23px);
+  line-height: 1.45;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+/* Keep the landing header on the same type scale and spacing as wash.css. */
+#welcome #importChoices {
+  max-width: 720px;
+  margin-inline: auto;
+  margin-bottom: 0;
+}
+@media (max-width: 764px) {
+  /* Match the 18px gutters on Watercolor Scan without widening the guide. */
+  #welcome #importChoices { margin-inline: max(-4px, (100% - 720px) / 2) }
+}
+@media (max-height: 500px) {
+  #welcome { padding-top: 36px }
+  #welcome .tagline { margin-top: 10px; font-size: 17px }
+  .panelMark { width: 61.6px; margin-bottom: 6px }
+  #welcome #importChoices { margin-top: 20px }
+}
+.panelDrop {
+  display: block;
+  width: 68px;
+  margin: 0 auto 22px;
+  overflow: visible;
+  pointer-events: none;
+}
+.panelDrop .comicPage {
+  transform-origin: 20px 28px;
+  transform: rotate(-6deg);
+}
+.panelDrop .grin, body.drag .panelDrop .smile { display: none }
+body.drag .panelDrop .grin { display: inline }
+@media (prefers-reduced-motion: no-preference) {
+  .panelDrop .eyes { animation-delay: -8s }
+  .panelDrop .comicPage { transition: transform .18s ease-out }
+  #importChoices:is(:hover, :focus-within) .comicPage { transform: translateY(-1px) rotate(4deg) }
+  body.drag .panelDrop .comicPage { animation: comic-hop .9s ease-in-out infinite }
+}
+@keyframes comic-hop {
+  0%, 45%, 100% { transform: rotate(-4deg) }
+  22%, 68% { transform: translateY(-4px) rotate(5deg) }
 }
 .importActions {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 28px;
+}
+@media (max-height: 500px) {
+  .panelDrop { width: 44px; margin-bottom: 6px }
+  .importActions { margin-top: 12px }
 }
 #welcome .importActions :is(#selectScans, #tryExample) {
   margin: 0;
-  padding: 0 16px;
+  padding: 0 20px;
   border-radius: 10px;
   cursor: pointer;
 }
@@ -205,10 +226,6 @@ body.drag .panelDrop use {
   .guide li:last-child { column-gap: 32px }
 }
 @media (max-width: 600px) {
-  #welcome #importChoices {
-    margin-top: calc(var(--guide-gap) + min(6.3%, 21px));
-    padding: 26px 12px;
-  }
   .guide ol { gap: 26px }
   .guide li { display: block; text-align: center }
   .guide li svg { max-width: min(282px, 85%) }

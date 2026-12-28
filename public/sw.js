@@ -2,7 +2,7 @@
 // Bump the revision whenever the offline shell changes.
 const scope = self.registration.scope;
 const prefix = "panels-please:" + scope + ":";
-const version = prefix + "23";
+const version = prefix + "27";
 const shell = [
   "./",
   "manifest.webmanifest",
@@ -13,7 +13,7 @@ const shell = [
   "headlines.css",
   "editor.css?v=4",
   "mobile.css?v=2",
-  "guide.css?v=2",
+  "guide.css?v=5",
   "export-status.css",
   "canvas-guide.css",
   "canvas-guide.js",
