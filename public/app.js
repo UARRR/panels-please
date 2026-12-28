@@ -11,7 +11,13 @@ import {
   mergeOutline,
 } from "./geometry.js";
 import { canvasNavigation } from "./navigation.js?v=3";
-import { transitionPanel, resetTransition } from "./transition.js";
+import {
+  transitionPanel,
+  resetTransition,
+  changeFormat,
+  paintOutlines,
+  removeWithMotion,
+} from "./transition.js";
 import { shareSlides } from "./share.js?v=2";
 import { exportStatus } from "./export-status.js";
 import { render, renderExport, framedSlide } from "./render.js?v=3";
@@ -132,9 +138,15 @@ function historyMove(from, to) {
   if (!from.length) return;
   cancelDetection();
   to.push(state);
-  state = from.pop();
-  setTool(preview && current() ? "preview" : "select", false);
-  refresh();
+  const next = from.pop();
+  const restore = () => {
+    state = next;
+    setTool(preview && current() ? "preview" : "select", false);
+    refresh();
+  };
+  if (preview && next.width * state.height !== state.width * next.height)
+    updateFrame(restore);
+  else restore();
 }
 $("undo").onclick = () => historyMove(undo, redo);
 $("redo").onclick = () => historyMove(redo, undo);
@@ -394,22 +406,27 @@ const hints = {
   polygon: "Tap corners, then the first point to close.",
   preview: "",
 };
+let panelSheet;
 function setTool(t, update = true) {
   if (t === "preview" && !current()) return;
   const switching = preview !== (t === "preview");
+  const index = preview || (mobile.matches && hasSelection) ? state.index : 0;
   const reveal =
     switching &&
     update &&
     transitionPanel({
       entering: !preview,
-      panel: slidePanel(state.panels[preview ? state.index : 0]),
+      panel: slidePanel(state.panels[index]),
       overview,
       image,
       page,
       view,
     });
   if (switching) navigation.reset();
-  if (!preview && t === "preview") state.index = 0;
+  if (!preview && t === "preview") {
+    state.index = index;
+    panelSheet = editor.dataset.sheet;
+  }
   preview = t === "preview";
   selectedPoint = null;
   tool = t;
@@ -419,7 +436,9 @@ function setTool(t, update = true) {
   second = null;
   hasSelection = !!current() && (hasSelection || t !== "select");
   if (mobile.matches && (t === "polygon" || t === "draw")) hasSelection = false;
-  if (switching || t !== "select" || !mobile.matches) sheet(null, false);
+  if (switching && mobile.matches && !preview && update)
+    sheet(panelSheet === "grid" ? "slides" : panelSheet, false);
+  else if (switching || t !== "select" || !mobile.matches) sheet(null, false);
   if (!switching && mobile.matches && t !== "select") navigation.reset();
   if (update) refresh();
   if (reveal) reveal();
@@ -539,6 +558,20 @@ function reorder(i, j) {
 }
 // Leave the thumbnail surface scrollable on touch devices.
 const filmstrip = $("thumbs");
+function updateFilmEdges() {
+  if (mobile.matches || editor.hidden) return;
+  const { scrollTop, scrollHeight, clientHeight } = filmstrip;
+  const film = $("film");
+  film.classList.toggle("more-above", scrollTop > 0.5);
+  film.classList.toggle(
+    "more-below",
+    scrollHeight - clientHeight - scrollTop > 0.5,
+  );
+}
+filmstrip.addEventListener("scroll", updateFilmEdges, { passive: true });
+const filmSize = new ResizeObserver(updateFilmEdges);
+filmSize.observe(filmstrip);
+
 // Keep the last thumbnail active while crossing the gap between rows.
 filmstrip.onpointerleave = () => inspectPanel(-1);
 let sorting;
@@ -824,32 +857,48 @@ function inspectPanel(i) {
   actions();
   updateSpotlight();
 }
-// Keep the editing layer mounted so fast pointer reversals can resume a fade.
+// Fade the page once. Between thumbnails only the cutouts and their
+// outlines crossfade, so unrelated artwork never brightens in the gaps.
 function updateSpotlight() {
   const layer = svg.querySelector(".outlines");
   if (!layer) return;
   layer.classList.toggle("dim", inspecting >= 0);
-  for (const mask of svg.querySelectorAll(".spotlight")) {
-    mask.classList.toggle("shown", +mask.dataset.panel === inspecting);
-  }
-  if (
-    inspecting < 0 ||
-    svg.querySelector(`.spotlight[data-panel="${inspecting}"]`)
-  )
+  let spotlight = svg.querySelector(".spotlight");
+  if (inspecting < 0) {
+    spotlight?.classList.remove("shown");
     return;
-  const w = page.clientWidth,
-    h = page.clientHeight;
-  const polygon = state.panels[inspecting].points
-    .map(([x, y]) => [x * w, y * h])
-    .join(" ");
-  svg.insertAdjacentHTML(
-    "beforeend",
-    `<g class="spotlight shown" data-panel="${inspecting}" pointer-events="none">
-    <path fill="white" fill-opacity=".85" fill-rule="evenodd" d="M0 0H${w}V${h}H0Z M${polygon}Z"/>
-    <polygon points="${polygon}" fill="none" stroke="${panelColor(inspecting)}" stroke-width="2"/></g>`,
-  );
+  }
+  if (!spotlight) {
+    svg.insertAdjacentHTML(
+      "beforeend",
+      `<g class="spotlight" pointer-events="none">
+        <mask id="spotlight-mask">
+          <rect width="100%" height="100%" fill="white"/>
+        </mask>
+        <rect width="100%" height="100%" fill="white" fill-opacity=".85" mask="url(#spotlight-mask)"/>
+      </g>`,
+    );
+    spotlight = svg.querySelector(".spotlight");
+  }
+  spotlight.classList.add("shown");
+  if (!spotlight.querySelector(`[data-panel="${inspecting}"]`)) {
+    const polygon = layer
+      .querySelector(`[data-index="${inspecting}"] polygon`)
+      .getAttribute("points");
+    const shape = `<polygon data-panel="${inspecting}" points="${polygon}"`;
+    spotlight
+      .querySelector("mask")
+      .insertAdjacentHTML("beforeend", `${shape} fill="black"/>`);
+    spotlight.insertAdjacentHTML(
+      "beforeend",
+      `${shape} fill="none" stroke="${panelColor(inspecting)}" stroke-width="2"/>`,
+    );
+  }
+  for (const shape of spotlight.querySelectorAll("[data-panel]"))
+    shape.classList.toggle("shown", +shape.dataset.panel === inspecting);
 }
 function thumbnails() {
+  filmstrip.style.setProperty("--slide-ratio", state.width / state.height);
   const list = $("thumbs"),
     scroll = list.scrollTop;
   while (list.childElementCount > state.panels.length)
@@ -918,11 +967,14 @@ function thumbnails() {
       }
     };
   });
+  // Rows resize together when the slide aspect ratio changes.
+  if (list.firstElementChild) filmSize.observe(list.firstElementChild);
   list.scrollTop = scroll;
   list.children[state.index]?.scrollIntoView({
     block: "nearest",
     inline: "nearest",
   });
+  updateFilmEdges();
 }
 function refresh() {
   $("zoomReadout").hidden = true;
@@ -1254,7 +1306,7 @@ function paint() {
       html += dot(p, canClose && i === 0 ? 'class="close-outline"' : "");
     }
   }
-  svg.innerHTML = `<g class="outlines">${html}</g>`;
+  paintOutlines(svg, html, focused && second === null ? current() : null);
   if (inspecting >= 0) updateSpotlight();
 }
 function coords(e) {
@@ -1265,7 +1317,7 @@ function coords(e) {
   ];
 }
 function snap(n, k, e, { skip = [], anchor, sign = 1 } = {}) {
-  if (e.ctrlKey || e.metaKey || !sourceFeatures) return n;
+  if (e.altKey || !sourceFeatures) return n;
   const { gaps, edges } = sourceFeatures[k],
     targets = [...edges, ...gaps];
   for (const poly of state.outlines) targets.push(...poly.map((p) => p[k]));
@@ -1366,20 +1418,22 @@ function deletePoint() {
 function deletePanel() {
   if (!current() || !hasSelection || second !== null) return;
   checkpoint();
-  if (mobile.matches) {
-    navigation.reset();
-    hasSelection = false;
-  }
-  state.panels.splice(state.index, 1);
-  state.index = clamp(state.index, 0, Math.max(0, state.panels.length - 1));
-  setTool("select");
+  removeWithMotion(filmstrip, svg, state.index, () => {
+    if (mobile.matches) {
+      navigation.reset();
+      hasSelection = false;
+    }
+    state.panels.splice(state.index, 1);
+    state.index = clamp(state.index, 0, Math.max(0, state.panels.length - 1));
+    setTool("select");
+  });
 }
 $("remove").onclick = deletePanel;
 let lastTap, pendingTouch, holdEdge, backgroundTap;
 view.addEventListener(
   "pointerdown",
   (e) => {
-    if (!mobile.matches || preview) return;
+    if (preview || (!mobile.matches && e.pointerType !== "touch")) return;
     navigation.stop();
     if (
       !e.isPrimary ||
@@ -1405,7 +1459,7 @@ view.addEventListener(
   true,
 );
 page.addEventListener("contextmenu", (e) => {
-  if (mobile.matches) e.preventDefault();
+  if (mobile.matches || e.pointerType === "touch") e.preventDefault();
 });
 page.onpointerdown = (e) => {
   if (e.button !== 0 || drag || !e.isPrimary) return;
@@ -1415,11 +1469,7 @@ page.onpointerdown = (e) => {
   // A second finger can turn a tap into a pinch, including on + and polygon vertices.
   if (e.pointerType === "touch") {
     pendingTouch = e;
-    if (
-      mobile.matches &&
-      tool === "select" &&
-      e.target.closest("[data-edge]")
-    ) {
+    if (tool === "select" && e.target.closest("[data-edge]")) {
       clearTimeout(holdEdge);
       holdEdge = setTimeout(() => {
         if (pendingTouch !== e) return;
@@ -1690,16 +1740,15 @@ page.onpointerup = (e) => {
   if (tool === "draw") {
     if (moved) add(points);
   } else if (moved || inserting) checkpoint(before);
-  else if (point != null || edge != null) {
-    const key = state.index + "-" + point + "-" + edge;
+  else if (point != null) {
+    const key = state.index + "-" + point;
     if (
       !isBox(current().points) &&
       lastTap?.key === key &&
       performance.now() - lastTap.time < 380
     ) {
       const v = structuredClone(current().points);
-      if (point != null) v.splice(+point, 1);
-      else v.splice(+edge + 1, 0, coords(e));
+      v.splice(+point, 1);
       if (valid(v)) {
         checkpoint();
         selectedPoint = null;
@@ -1707,7 +1756,7 @@ page.onpointerup = (e) => {
       }
       lastTap = null;
     } else lastTap = { key, time: performance.now() };
-  }
+  } else lastTap = null;
   points = [];
   refresh();
   if (
@@ -1730,22 +1779,36 @@ window.onkeyup = (e) => {
   if (e.key.toLowerCase() === "h") editor.classList.remove("clean");
 };
 window.onblur = () => editor.classList.remove("clean");
-$("format").onchange = (e) => {
+function updateFrame(refreshFrame) {
+  changeFormat(
+    page,
+    filmstrip,
+    overview,
+    preview && current() ? () => slidePanel(current()) : null,
+    refreshFrame,
+  );
+}
+function updateFormat(change) {
   checkpoint();
-  state.format = e.target.value;
-  if (state.format !== "Custom") {
-    const [w, h] = state.format.split(":").map(Number);
-    state.width = 2160;
-    state.height = (2160 * h) / w;
-  }
-  refresh();
-};
-for (const id of ["width", "height"])
-  $(id).onchange = (e) => {
-    checkpoint();
-    state[id] = clamp(Math.round(+e.target.value), 64, 4096);
+  updateFrame(() => {
+    change();
     refresh();
-  };
+  });
+}
+$("format").onchange = (e) =>
+  updateFormat(() => {
+    state.format = e.target.value;
+    if (state.format !== "Custom") {
+      const [w, h] = state.format.split(":").map(Number);
+      state.width = 2160;
+      state.height = (2160 * h) / w;
+    }
+  });
+for (const id of ["width", "height"])
+  $(id).onchange = (e) =>
+    updateFormat(() => {
+      state[id] = clamp(Math.round(+e.target.value), 64, 4096);
+    });
 window.onkeydown = (e) => {
   if (sorting?.frame) {
     if (e.key === "Escape") endSort(e);
@@ -1803,10 +1866,10 @@ window.onkeydown = (e) => {
         state.panels.length - 1,
       ),
     );
-  else if (["d", "s", "p", "v"].includes(k))
+  else if (!e.repeat && ["r", "s", "p", "v"].includes(k))
     setTool(
       {
-        d: "draw",
+        r: "draw",
         s: "select",
         p: "polygon",
         v: !preview && current() ? "preview" : "select",

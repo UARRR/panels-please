@@ -106,7 +106,6 @@ export function createCarousel({
     const switching = enabled !== active;
     if (switching) {
       wheel = wheelGesture();
-      lastHorizontal = -Infinity;
     }
     active = enabled;
     pinch = null;
@@ -384,28 +383,18 @@ export function createCarousel({
   view.addEventListener("gestureend", () => {
     if (pinch?.kind === "gesture") finishPinch();
   });
-  let wheel = wheelGesture(),
-    lastHorizontal = -Infinity;
+  let wheel = wheelGesture();
   $("view").addEventListener(
     "wheel",
     (e) => {
       if (!active || swipe || e.buttons || fingers.size) return;
       const unit =
         e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? slide.clientWidth : 1;
-      const x = e.deltaX || (e.shiftKey ? e.deltaY : 0);
-      const horizontal =
-        !e.ctrlKey && x && (e.shiftKey || Math.abs(x) > Math.abs(e.deltaY));
-      if (!horizontal && !e.deltaY) return;
+      const action = previewWheel(e);
+      if (!action) return;
       e.preventDefault();
       if (pinch?.kind === "gesture") return;
-      if (!horizontal) {
-        // Ignore small vertical tails from diagonal two-finger swipes.
-        if (
-          !e.ctrlKey &&
-          (e.timeStamp - lastHorizontal < 160 ||
-            Math.abs(e.deltaX) * 2 > Math.abs(e.deltaY))
-        )
-          return;
+      if (action === "zoom") {
         if (!pinch) beginPinch("wheel");
         if (!pinch) return;
         const amount = e.ctrlKey
@@ -421,13 +410,20 @@ export function createCarousel({
         wheelTimer = setTimeout(finishPinch, 180);
         return;
       }
-      lastHorizontal = e.timeStamp;
       if (pinch) finishPinch();
-      followTrackpad(x * unit, e.timeStamp);
+      followTrackpad((e.deltaX || e.deltaY) * unit, e.timeStamp);
     },
     { passive: false },
   );
   return { update, go, paint, reset };
+}
+
+// A diagonal swipe often ends in vertical wheel events. Only explicit zoom
+// gestures should ever change the artwork or create an undo step.
+export function previewWheel({ ctrlKey, metaKey, shiftKey, deltaX, deltaY }) {
+  if (ctrlKey || metaKey) return deltaY ? "zoom" : null;
+  if (shiftKey && (deltaX || deltaY)) return "slide";
+  return Math.abs(deltaX) > Math.abs(deltaY) ? "slide" : null;
 }
 
 // A trackpad can send hundreds of events per swipe, including pauses and

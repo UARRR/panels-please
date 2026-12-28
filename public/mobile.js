@@ -46,6 +46,7 @@ export function mobileDock(mobile, activeIndex, update) {
   function place() {
     if (mobile.matches) {
       film.prepend(header);
+      $("top").lastElementChild.prepend($("helpButton"));
       header.prepend(tab);
       header.append(style);
       dock.prepend(group);
@@ -54,6 +55,7 @@ export function mobileDock(mobile, activeIndex, update) {
       tab.setAttribute("aria-controls", "thumbs");
     } else if (header.isConnected) {
       dock.prepend(tab);
+      $("loupe").before($("helpButton"));
       $("sectionTitle").after(style);
       $("hint").after(tools, $("context"), $("pathTools"));
       cancel.remove();

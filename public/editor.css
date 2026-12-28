@@ -35,6 +35,7 @@ body {
   cursor: default;
 }
 #editor .files {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
   gap: 16px;
   overflow: auto;
 }
@@ -148,8 +149,17 @@ select {
   border-radius: 10px;
   font-weight: 600;
 }
-#editor .actions :is(#next, #save):hover {
+#editor .actions #next:hover {
   opacity: 0.85;
+}
+#editor .actions #save {
+  background: #0864e8;
+  color: white;
+}
+@media (hover: hover) {
+  #editor .actions #save:hover {
+    background: #0556cd;
+  }
 }
 #slidesTab {
   display: none;
@@ -184,10 +194,6 @@ select {
 #hint {
   position: relative;
   z-index: 2;
-}
-#editor #view.magnify,
-#editor #view.magnify * {
-  cursor: zoom-in;
 }
 #editor #view.hand,
 #editor #view.hand * {
@@ -675,8 +681,13 @@ output {
   height: 52px;
   border-radius: 0 0 14px 14px;
 }
+.instagram #social {
+  gap: min(16px, 4%);
+}
 #social svg {
-  width: 23px;
+  width: 24px;
+  min-width: 0;
+  aspect-ratio: 1;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -765,6 +776,9 @@ output {
   #editor button:active:not(:disabled) {
     scale: 0.96;
   }
+  #editor .primary-action button:active:not(:disabled) {
+    scale: 0.935;
+  }
   /* Press the thumbnail and its sibling menu button as one surface. */
   #editor #thumbs button[data-index]:active {
     scale: 1;
@@ -814,15 +828,7 @@ output {
       transform 150ms ease-out;
   }
   @starting-style {
-    #editor
-      :is(
-        #context,
-        #pathTools,
-        #canvasTools,
-        #drawing,
-        #style,
-        #custom
-      ),
+    #editor :is(#context, #pathTools, #canvasTools, #drawing, #style, #custom),
     #notice,
     #editor[data-tool="preview"] #post {
       opacity: 0;
@@ -1105,14 +1111,16 @@ output {
   display: none;
 }
 #overlay .outlines.dim,
-#overlay .spotlight {
+#overlay .spotlight,
+#overlay .spotlight [data-panel] {
   opacity: 0;
 }
-#overlay .spotlight.shown {
+#overlay .spotlight.shown,
+#overlay .spotlight [data-panel].shown {
   opacity: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #overlay :is(.outlines, .spotlight) {
+  #overlay :is(.outlines, .spotlight, .spotlight [data-panel]) {
     transition: opacity 160ms ease-out;
   }
   #editor #thumbs button[data-index] span,
@@ -1143,7 +1151,8 @@ output {
       transform 140ms ease-out;
   }
   @starting-style {
-    #overlay .spotlight.shown {
+    #overlay .spotlight.shown,
+    #overlay .spotlight [data-panel].shown {
       opacity: 0;
     }
     #zoomReadout {
@@ -1190,4 +1199,85 @@ output {
   top: 0;
   transform-origin: 0 0;
   max-width: none;
+}
+
+/* The slide stays on top as the two bars emerge from behind it. */
+#post.unfolding #page {
+  z-index: 2;
+}
+#post.unfolding :is(#prevSlide, #nextSlide, #badge) {
+  z-index: 3;
+}
+
+@media (min-width: 760px) and (min-height: 511px) {
+  #editor #film {
+    position: relative;
+  }
+  #film::before,
+  #film::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 1px;
+    background: var(--line);
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+  }
+  #film::before {
+    top: 0;
+  }
+  #film::after {
+    bottom: 0;
+  }
+  #film.more-above::before,
+  #film.more-below::after {
+    opacity: 1;
+  }
+  /* Contain the sliding actions so they cannot make the sidebar scroll. */
+  .primary-action:has(.leaving) {
+    overflow: clip;
+  }
+  #editor[data-tool="preview"] #thumbs .thumbRow {
+    width: clamp(72px, 72dvh * var(--slide-ratio), 100%);
+    align-self: center;
+  }
+}
+#editor[data-tool="preview"] #thumbs button[data-index] {
+  aspect-ratio: var(--slide-ratio);
+  height: auto;
+  max-height: 72dvh;
+  padding: 2px;
+}
+#editor[data-tool="preview"] #thumbs canvas {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+}
+
+#page .old-handles {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.old-handles,
+.old-handles * {
+  pointer-events: none;
+}
+.old-handles .insert-position {
+  display: none;
+}
+.handles :is([data-point] circle, [data-edge] rect) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.old-handles :is([data-point] circle:first-child, [data-edge] rect) {
+  animation: retire-handle 125ms ease-in forwards;
+}
+@keyframes retire-handle {
+  to {
+    scale: 0.35;
+  }
 }

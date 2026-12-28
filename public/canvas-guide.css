@@ -1,0 +1,304 @@
+#editor #helpButton,
+#canvasGuide .help-close {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  padding: 0;
+  color: var(--ink);
+  width: 36px;
+  min-height: 36px;
+  background: var(--paper);
+}
+#editor #helpButton {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  z-index: 3;
+  box-shadow: var(--float);
+  font: 600 18px/1 system-ui;
+}
+#editor.clean #helpButton {
+  visibility: hidden;
+}
+#editor #helpButton:hover {
+  background: var(--soft);
+}
+#canvasGuide {
+  --tile: var(--field, #f2f3f5);
+  --link: #075eca;
+  --guide-pad: clamp(20px, 4vw, 48px);
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 100dvh;
+  padding: 0;
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: none;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 60px #0001;
+  overflow: hidden;
+}
+#canvasGuide::backdrop {
+  background: #0b152424;
+}
+.help-surface {
+  max-width: 1180px;
+  margin: auto;
+  padding: 0 var(--guide-pad);
+  display: flex;
+  flex-direction: column;
+  max-height: min(74dvh, 590px);
+}
+.help-heading {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 0 10px;
+}
+#helpTitle {
+  font: inherit;
+  font-size: 21px;
+  font-weight: 680;
+  letter-spacing: -0.7px;
+  margin: 0 auto 0 0;
+}
+#canvasGuide button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  padding: 0 12px;
+  min-height: 32px;
+  flex: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#canvasGuide button:hover {
+  color: var(--ink);
+  background: var(--tile);
+}
+#canvasGuide button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+#canvasGuide .help-close {
+  background: var(--tile);
+}
+.help-devices {
+  display: flex;
+  gap: 2px;
+  background: var(--tile);
+  padding: 3px;
+  border-radius: 11px;
+}
+#canvasGuide .help-devices [aria-pressed="true"] {
+  background: var(--paper);
+  box-shadow: 0 1px 4px #0002;
+  color: var(--ink);
+}
+.help-sections {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: none;
+  border-bottom: 1px solid var(--line);
+}
+#canvasGuide .help-sections button {
+  padding: 0 2px;
+  margin-right: 14px;
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+}
+#canvasGuide .help-sections button[aria-pressed="true"] {
+  border-color: currentColor;
+  color: var(--link);
+}
+.help-content {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 28px 42px;
+  padding: 26px 0 max(30px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  height: 330px;
+  scrollbar-width: thin;
+}
+.help-content article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+.help-content h3 {
+  margin: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.24px;
+}
+.help-content article div {
+  order: -1;
+  display: flex;
+  gap: 4px;
+  margin-bottom: 3px;
+}
+.help-content kbd {
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  padding: 4px 8px;
+  min-width: 27px;
+  text-align: center;
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+.help-content p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+  text-wrap: pretty;
+}
+@media (prefers-color-scheme: dark) {
+  #canvasGuide {
+    --link: #81bdff;
+  }
+  #canvasGuide::backdrop {
+    background: #0005;
+  }
+}
+@media (max-width: 920px) {
+  .help-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 759px), (max-height: 510px) {
+  #editor #top #helpButton {
+    position: static;
+    box-shadow: none;
+    background: var(--soft);
+    font-size: 17px;
+  }
+  .help-surface {
+    max-height: 86dvh;
+  }
+}
+@media (max-width: 680px) {
+  #canvasGuide {
+    border-radius: 22px 22px 0 0;
+  }
+  .help-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 0 6px;
+  }
+  .help-devices {
+    order: 1;
+    width: 100%;
+  }
+  #canvasGuide .help-devices button {
+    flex: 1 1 auto;
+    padding: 0 4px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+  .help-content {
+    display: flex;
+    flex-direction: column;
+    height: 53dvh;
+    gap: 22px;
+    padding-top: 20px;
+  }
+  .help-content article {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .help-content article div {
+    order: 0;
+    margin: 0;
+  }
+  .help-content p {
+    grid-column: 1/-1;
+    font-size: 14px;
+  }
+  .help-sections {
+    display: flex;
+    gap: 2px;
+    padding-bottom: 6px;
+  }
+  #canvasGuide .help-sections button {
+    flex: 1 1 auto;
+    margin: 0;
+    font-size: 12px;
+    min-height: 36px;
+    border: 0;
+    border-radius: 9px;
+  }
+  #canvasGuide .help-sections button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--link) 10%, transparent);
+  }
+  .help-content article div {
+    max-width: 46vw;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+@media (max-height: 510px) {
+  .help-heading {
+    padding: 6px 0;
+    gap: 6px;
+  }
+  #canvasGuide .help-sections button {
+    min-height: 30px;
+  }
+  .help-surface {
+    max-height: 96dvh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .help-content article {
+    animation: guide-shade 140ms ease-out;
+  }
+  #canvasGuide[open] {
+    translate: 0 0;
+    transition: translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  #canvasGuide[open]::backdrop {
+    opacity: 1;
+    transition: opacity 200ms ease-out;
+  }
+  #canvasGuide[open].closing {
+    translate: 0 100%;
+    transition: translate 200ms cubic-bezier(0.4, 0, 0.8, 0.4);
+  }
+  #canvasGuide[open].closing::backdrop {
+    opacity: 0;
+  }
+  @starting-style {
+    #canvasGuide[open] {
+      translate: 0 100%;
+    }
+    #canvasGuide[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  @keyframes guide-shade {
+    from {
+      opacity: 0;
+    }
+  }
+}

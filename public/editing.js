@@ -7,23 +7,19 @@ export function isBox(points) {
     points.every(([x, y]) => box.some(([a, b]) => x === a && y === b))
   );
 }
-export function resizeBox(box, handle, pos, { shiftKey, altKey } = {}) {
+export function resizeBox(box, handle, pos, { shiftKey } = {}) {
   const [l, t, r, b] = box,
     w = r - l,
     h = b - t;
-  const anchor = [
-    altKey ? (l + r) / 2 : handle[0] === 0 ? r : l,
-    altKey ? (t + b) / 2 : handle[1] === 0 ? b : t,
-  ];
-  const dims = [w, h],
-    factor = altKey ? 2 : 1;
+  const anchor = [handle[0] === 0 ? r : l, handle[1] === 0 ? b : t];
+  const dims = [w, h];
   let size = dims.map((d, k) =>
     handle[k] == null
       ? d
-      : Math.max(0.003, (pos[k] - anchor[k]) * (handle[k] ? 1 : -1) * factor),
+      : Math.max(0.003, (pos[k] - anchor[k]) * (handle[k] ? 1 : -1)),
   );
   const limit = anchor.map((a, k) =>
-    handle[k] == null ? 1 : factor * (handle[k] ? 1 - a : a),
+    handle[k] == null ? 1 : handle[k] ? 1 - a : a,
   );
   if (shiftKey) {
     const ratio = Math.max(
@@ -40,7 +36,7 @@ export function resizeBox(box, handle, pos, { shiftKey, altKey } = {}) {
     size = dims.map((d) => scale * d);
   } else size = size.map((d, k) => Math.min(d, limit[k]));
   const start = size.map((d, k) =>
-    altKey || handle[k] == null
+    handle[k] == null
       ? (box[k] + box[k + 2] - d) / 2
       : anchor[k] - (handle[k] ? 0 : d),
   );

@@ -292,3 +292,60 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Let the old post extend into the space the sheet is about to occupy. */
+#editor.switching {
+  overflow: clip;
+}
+#editor.switching #stage {
+  overflow: visible;
+  clip-path: inset(0 0 -100dvh);
+}
+#editor.switching #film {
+  z-index: 3;
+  box-shadow: 0 100dvh 0 100dvh var(--paper);
+  clip-path: inset(-1px 0 -100dvh round 22px 22px 0 0);
+}
+#editor.switching .actions {
+  background: transparent;
+  z-index: 5;
+}
+#editor.switching .primary-action {
+  z-index: 1;
+}
+#editor.switching .primary-action .leaving {
+  left: auto;
+  width: var(--departing-width, 100%);
+}
+#editor.switching .primary-action::before {
+  content: "";
+  position: absolute;
+  inset: -4px -12px -100px;
+  background: var(--paper);
+  z-index: -1;
+}
+.dock-flight {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 4;
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+  background: var(--paper);
+  pointer-events: none;
+}
+
+/* Keep the strip height fixed while each slide takes its own width. */
+#editor[data-tool="preview"]:not([data-sheet="grid"]) #thumbs .thumbRow {
+  --tile-size: min(102px, 19dvh - 12px);
+  flex-basis: clamp(44px, var(--tile-size) * var(--slide-ratio), 80vw);
+}
+#editor[data-tool="preview"]:not([data-sheet="grid"]) #thumbs button[data-index] {
+  max-height: var(--tile-size);
+}
+#editor[data-tool="preview"][data-sheet="grid"] #thumbs button[data-index] {
+  height: auto;
+}
+#editor[data-tool="preview"][data-sheet="grid"] #thumbs .thumbRow {
+  width: clamp(44px, 72dvh * var(--slide-ratio), 100%);
+  justify-self: center;
+}

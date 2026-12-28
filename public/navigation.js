@@ -61,7 +61,7 @@ export function canvasNavigation(
     stop();
     zoom = 1;
     dx = dy = 0;
-    view.classList.remove("hand", "magnify");
+    view.classList.remove("hand");
   }
   function anchor(x, y) {
     const box = page.getBoundingClientRect();
@@ -156,12 +156,6 @@ export function canvasNavigation(
         if (touches.size === 2) startPinch();
         return;
       }
-      if (e.button === 0 && view.classList.contains("magnify") && !busy()) {
-        e.preventDefault();
-        e.stopPropagation();
-        move(anchor(e.clientX, e.clientY), e.altKey ? 0.5 : 2);
-        return;
-      }
       const hand =
         e.button === 1 ||
         (e.button === 0 &&
@@ -207,11 +201,10 @@ export function canvasNavigation(
     if (touches.size) cancelEdit();
     touches.clear();
     pan = pinch = gesture = null;
-    view.classList.remove("panning", "hand", "magnify");
+    view.classList.remove("panning", "hand");
   });
   window.addEventListener("keyup", (e) => {
     if (e.code === "Space") view.classList.remove("hand");
-    if (e.code === "KeyZ") view.classList.remove("magnify");
   });
   window.addEventListener("keydown", (e) => {
     if (!enabled()) return;
@@ -225,12 +218,13 @@ export function canvasNavigation(
       e.target.matches("input,select")
     )
       return;
-    if (e.code === "Space" || e.code === "KeyZ") {
+    if (e.code === "Space") {
+      if (e.target.matches("button:focus-visible")) return;
       e.preventDefault();
-      view.classList.add(e.code === "Space" ? "hand" : "magnify");
+      view.classList.add("hand");
       return;
     }
-    if (e.shiftKey && e.code === "Digit2") {
+    if (e.key.toLowerCase() === "f") {
       const selected = selection();
       if (!selected) return;
       const [l, t, r, b] = selected;
@@ -245,10 +239,9 @@ export function canvasNavigation(
       resize();
       return;
     }
-    const fit = e.shiftKey && e.code === "Digit1";
-    if (!fit && !["0", "=", "+", "-"].includes(e.key)) return;
+    if (!["0", "=", "+", "-"].includes(e.key)) return;
     e.preventDefault();
-    if (fit || e.key === "0") {
+    if (e.key === "0") {
       reset();
       resize();
     } else {

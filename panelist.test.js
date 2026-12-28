@@ -102,7 +102,7 @@ test("separate frames take priority over repeated door lines and enclosed letter
 });
 
 import { resizeBox, features, isBox } from "./public/editing.js";
-test("corner, edge and centered resize preserve rectangles", () => {
+test("corner and edge resizing keep the opposite corner fixed even with Alt", () => {
   const box = [0.25, 0.25, 0.75, 0.75];
   assert.deepEqual(
     resizeBox(box, [1, 1], [0.875, 0.625]),
@@ -118,7 +118,7 @@ test("corner, edge and centered resize preserve rectangles", () => {
   );
   assert.deepEqual(
     resizeBox(box, [0, 0], [0.125, 0.125], { altKey: true }),
-    [0.125, 0.125, 0.875, 0.875],
+    [0.125, 0.125, 0.75, 0.75],
   );
   assert.ok(isBox(rect(...resizeBox(box, [1, 1], [0.8, 0.6]))));
 });
@@ -221,7 +221,17 @@ test("merged outlines bridge gutters and discard interior edges", () => {
   ]);
 });
 
-import { wheelGesture, shouldAdvance, snapSlide } from "./public/carousel.js";
+import { previewWheel, wheelGesture, shouldAdvance, snapSlide } from "./public/carousel.js";
+test("Preview ignores ordinary vertical scrolling and zooms only on intent", () => {
+  const wheel = { deltaX: 0, deltaY: 24 };
+  assert.equal(previewWheel(wheel), null);
+  assert.equal(previewWheel({ ...wheel, deltaX: 7 }), null);
+  assert.equal(previewWheel({ ...wheel, deltaX: -45 }), "slide");
+  assert.equal(previewWheel({ ...wheel, shiftKey: true }), "slide");
+  assert.equal(previewWheel({ ...wheel, ctrlKey: true }), "zoom");
+  assert.equal(previewWheel({ ...wheel, metaKey: true }), "zoom");
+});
+
 test("trackpad momentum advances once and fresh flicks interrupt the tail", () => {
   const wheel = wheelGesture();
   const steps = [3, 9, 16, 36, 49, 41, 33, 26, 18, 14, 9, 5, 3, 2, 1, 1, 1].map(
