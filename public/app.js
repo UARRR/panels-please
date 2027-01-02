@@ -19,10 +19,10 @@ import {
   changeFormat,
   paintOutlines,
   removeWithMotion,
-} from "./transition.js?v=2";
+} from "./transition.js?v=3";
 import { shareSlides } from "./share.js?v=2";
 import { exportStatus } from "./export-status.js";
-import { render, renderExport, framedSlide } from "./render.js?v=3";
+import { render, renderExport, framedSlide, defaultPadding } from "./render.js?v=4";
 import { downloadZip } from "./client-zip.js";
 const $ = (id) => document.getElementById(id);
 const editor = $("editor"),
@@ -78,6 +78,7 @@ const fresh = () => ({
   outlines: [],
   index: 0,
   format: "3:4",
+  padding: defaultPadding,
   width: 2160,
   height: 2880,
 });
@@ -179,7 +180,7 @@ function detect(layout, saved) {
   if (saved) {
     cancelDetection();
     const { preview: resumePreview, hasSelection: selected, ...restored } = saved;
-    state = restored;
+    state = { ...fresh(), ...restored };
     hasSelection = selected;
     setTool(resumePreview && current() ? "preview" : "select", false);
     refresh();
@@ -566,7 +567,7 @@ const carousel = createCarousel({
     rows[next].scrollIntoView({ block: "nearest", inline: "nearest" });
     carousel.update(true, next, state.panels.length);
   },
-  key: (i) => JSON.stringify([state.panels[i], state.width, state.height]),
+  key: (i) => JSON.stringify([state.panels[i], state.width, state.height, state.padding]),
   draw: drawSlide,
   warmThumbnails,
   getArtwork: () => (drag ? null : current()),
@@ -914,7 +915,7 @@ function warmThumbnails() {
   drawThumbnail($("avatar"), state.panels[0], true);
 }
 function drawThumbnail(canvas, p, asSlide = preview) {
-  const key = JSON.stringify([p, asSlide, state.width, state.height]);
+  const key = JSON.stringify([p, asSlide, state.width, state.height, state.padding]);
   if (thumbnailCache.get(canvas) === key) return;
   const [l, t, r, b] = bounds(p.points);
   const ratio = asSlide
@@ -1078,6 +1079,7 @@ function refresh() {
   if (preview && !current()) setTool("select", false);
   const count = state.panels.length;
   for (const id of ["width", "height", "format"]) $(id).value = state[id];
+  syncPadding();
   $("custom").hidden = state.format !== "Custom";
   $("undo").disabled = !undo.length;
   $("redo").disabled = !redo.length;
@@ -1884,6 +1886,40 @@ function updateFrame(refreshFrame) {
     refreshFrame,
   );
 }
+function syncPadding() {
+  const value = state.padding + "%";
+  $("padding").value = state.padding;
+  $("padding").style.setProperty("--fill", (100 * state.padding) / $("padding").max + "%");
+  $("padding").setAttribute("aria-valuetext", value);
+  $("paddingValue").value = value;
+  $("resetPadding").disabled = state.padding === defaultPadding;
+}
+let adjustingPadding = false;
+$("padding").oninput = (e) => {
+  if (!adjustingPadding) {
+    checkpoint();
+    adjustingPadding = true;
+    $("undo").disabled = false;
+    $("redo").disabled = true;
+  }
+  state.padding = e.target.valueAsNumber;
+  syncPadding();
+  requestPaint();
+  home?.changed();
+};
+function finishPadding() {
+  if (!adjustingPadding) return;
+  adjustingPadding = false;
+  refresh();
+}
+$("padding").onchange = finishPadding;
+$("padding").onblur = finishPadding;
+$("padding").onpointercancel = finishPadding;
+$("resetPadding").onclick = () => {
+  checkpoint();
+  state.padding = defaultPadding;
+  refresh();
+};
 function updateFormat(change) {
   checkpoint();
   updateFrame(() => {

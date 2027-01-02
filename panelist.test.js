@@ -743,3 +743,16 @@ test("an offset balloon just past the left edge stays with a tall illustration",
   assert.equal(panels.length, 1);
   assert.ok(contains(panels[0], 66, 300));
 });
+
+test("slide padding uses the short edge without moving the artwork center", () => {
+  const page = { width: 800, height: 800 };
+  const panel = { points: rect(0, 0, 1, 1), x: 0.1, y: -0.1, scale: 75 };
+  for (const [w, h] of [[800, 1200], [1200, 800]]) {
+    const box = (padding) => artworkRect(page, { ...panel, padding }, w, h);
+    assert.deepEqual(box(undefined), box(4));
+    assert.equal(box(0).width, 600);
+    assert.equal(box(10).width, 480);
+    assert.equal(box(10).x + 240, w * 0.6);
+    assert.equal(box(10).y + 240, h * 0.4);
+  }
+});

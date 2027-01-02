@@ -1,5 +1,5 @@
 import { bounds } from "./geometry.js";
-import { artworkRect } from "./render.js?v=3";
+import { artworkRect } from "./render.js?v=4";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let finish;

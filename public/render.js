@@ -1,12 +1,15 @@
 import { weights, horizontal } from "./lanczos.js";
 import { bounds } from "./geometry.js";
+
+export const defaultPadding = 4;
+
 // Bounding rectangle of the artwork in slide coordinates, before clipping.
 export function artworkRect(source, panel, width, height) {
   const { points, scale, x, y } = panel;
   const [l, t, r, b] = bounds(points);
   const sw = source.naturalWidth || source.width,
     sh = source.naturalHeight || source.height;
-  const margin = Math.min(width, height) * 0.04;
+  const margin = Math.min(width, height) * ((panel.padding ?? defaultPadding) / 100);
   const k =
     (Math.min(
       (width - 2 * margin) / ((r - l) * sw),
@@ -112,7 +115,8 @@ export function framedSlide(source, panel, settings) {
     cached = { key, source, fit };
     fits.set(panel, cached);
   }
-  return { ...panel, scale: panel.scale * cached.fit };
+  // Apply global padding after sampling so optical fitting never cancels it out.
+  return { ...panel, scale: panel.scale * cached.fit, padding: settings.padding };
 }
 
 // Export in strips so even a large scan never needs a full-size intermediate.

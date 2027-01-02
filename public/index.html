@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./mascot-180.png" />
     <meta name="apple-mobile-web-app-title" content="Panels, Please!" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#161719" media="(prefers-color-scheme: dark)" />
     <link rel="stylesheet" href="export-status.css" />
@@ -19,8 +20,8 @@
     <link rel="icon" type="image/svg+xml" href="./mascot.svg">
     <link rel="stylesheet" href="wash.css" />
     <link rel="stylesheet" href="headlines.css" />
-    <link rel="stylesheet" href="editor.css?v=5" />
-    <link rel="stylesheet" href="mobile.css?v=2" media="(max-width:759px),(max-height:510px)" />
+    <link rel="stylesheet" href="editor.css?v=7" />
+    <link rel="stylesheet" href="mobile.css?v=3" media="(max-width:759px),(max-height:510px)" />
     <link rel="stylesheet" href="guide.css?v=5" />
     <script>
       const localPreview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
@@ -32,7 +33,7 @@
     <link rel="stylesheet" href="install.css?v=2">
     <link rel="stylesheet" href="library.css?v=4">
     <script type="module" src="guide.js?v=3"></script>
-    <script type="module" src="app.js?v=16"></script>
+    <script type="module" src="app.js?v=17"></script>
   </head>
   <body>
     <input
@@ -347,6 +348,16 @@
                 min="64"
                 max="4096"
               />
+            </div>
+            <div id="slidePadding">
+              <label for="padding">Padding</label>
+              <input type="range" id="padding" min="0" max="24" step="1" aria-label="Padding for all slides" />
+              <output for="padding" id="paddingValue"></output>
+              <button id="resetPadding" aria-label="Reset padding" title="Reset padding">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 5v6h6M3 11a9 9 0 1 1 2.5 7"/>
+                </svg>
+              </button>
             </div>
           </div>
           <div id="film">
