@@ -756,3 +756,12 @@ test("slide padding uses the short edge without moving the artwork center", () =
     assert.equal(box(10).y + 240, h * 0.4);
   }
 });
+
+test("imported layouts preserve global padding including zero and accept legacy files", async () => {
+  const { readLayout } = await import("./public/layout.js");
+  const layout = { width: 800, height: 900, panels: [{ points: rect(0, 0, 1, 1) }] };
+  const read = (padding) => readLayout({ ...layout, padding }, 800, 900);
+  assert.equal(read(undefined).padding, undefined);
+  for (const value of [0, 8, 24]) assert.equal(read(value).padding, value);
+  for (const value of [-1, 25, 1.5, "8", null]) assert.throws(() => read(value), /padding/);
+});

@@ -59,10 +59,19 @@ export function checkedPanels(rows) {
   });
 }
 
+export const maxPadding = 24;
+export function checkedPadding(value) {
+  if (!Number.isInteger(value) || value < 0 || value > maxPadding)
+    throw Error("Slide padding must be a whole percentage from 0 to " + maxPadding);
+  return value;
+}
+
 export function readLayout(layout, width, height) {
   if (layout?.width !== width || layout.height !== height)
     throw Error("Layout dimensions differ from the processed image.");
   const ratio = layout.ratio ?? "3:4";
   slideSize(ratio);
-  return { width, height, ratio, panels: checkedPanels(layout.panels) };
+  const result = { width, height, ratio, panels: checkedPanels(layout.panels) };
+  if (layout.padding !== undefined) result.padding = checkedPadding(layout.padding);
+  return result;
 }

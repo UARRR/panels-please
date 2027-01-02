@@ -1,5 +1,5 @@
 import { installTip } from "./install.js?v=2";
-import { readLayout, slideSize } from "./layout.js";
+import { readLayout, slideSize } from "./layout.js?v=2";
 import { mobileDock, mobileSort } from "./mobile.js?v=2";
 import { detect as detectPanels } from "./detector.js";
 import { createCarousel, snapSlide } from "./carousel.js?v=2";
@@ -438,6 +438,7 @@ function applyLayout(layout) {
   state = {
     ...fresh(),
     ...slideSize(ratio),
+    padding: layout.padding ?? defaultPadding,
     panels,
     outlines: structuredClone(panels.map((p) => p.points)),
     format: [...$("format").options].some((o) => o.value === ratio)
